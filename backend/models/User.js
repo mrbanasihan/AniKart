@@ -8,7 +8,7 @@ const userSchema = new mongoose.Schema({
   password: { type: String, required: true },
   userType: { type: String, default: 'customer' },
 }, {
-  collection: 'users' // force the collection name to 'users'
+  collection: 'users' // Name of the MongoDB collection
 });
 
 const User = mongoose.model('User', userSchema);

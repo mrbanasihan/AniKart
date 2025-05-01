@@ -1,5 +1,5 @@
-const User = require('./models/User');
-const Product = require('./models/Product');
+const User = require('./models/user');
+const Product = require('./models/product');
 
 // Signup controller
 exports.signup = async (req, res) => {
@@ -18,7 +18,7 @@ exports.signup = async (req, res) => {
       middleName,
       lastName,
       email,
-      password, // NO hashing
+      password, 
     });
 
     await newUser.save();

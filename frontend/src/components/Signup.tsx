@@ -8,6 +8,7 @@ interface FormData {
   password: string;
 }
 
+// Signup component
 const Signup = () => {
   const [form, setForm] = useState<FormData>({
     firstName: '',
@@ -17,6 +18,7 @@ const Signup = () => {
     password: '',
   });
 
+  /// ------ SAME ALGO WITH Login.tsx
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
