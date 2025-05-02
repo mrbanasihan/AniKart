@@ -1,0 +1,37 @@
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import App from './App.jsx'
+import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import ErrorPage from './pages/ErrorPage.tsx';
+import Login from './pages/Login.tsx';
+import Signup from './pages/Signup.tsx';
+import './index.css'
+import Shop from './pages/Shop.tsx';
+import Order from './pages/Orders.tsx';
+
+// Import necessary modules and components from React and React Router DOM
+const router = createBrowserRouter([
+  { path: '/', element: <App />, errorElement: <ErrorPage/>},
+  { path: '/signin', element: <Login /> },
+  { path: '/signup', element: <Signup />},
+  { path: '/shop', element: <Shop />},
+  { path: '/orders', element: <Order />},
+]);
+
+// This is the entry point of the application
+const rootElement = document.getElementById('root'); //
+if (rootElement) { // Check if the root element exists
+  // If it exists, create a root and render the application inside it
+  createRoot(rootElement).render(
+    <StrictMode>
+      <RouterProvider router={router} /> 
+    </StrictMode>,
+  );
+} else { 
+  // If the root element does not exist, create a new div and render the ErrorPage component inside it
+  createRoot(document.createElement('div')).render(
+    <StrictMode>
+      <ErrorPage />
+    </StrictMode>,
+  );
+}

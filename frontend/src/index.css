@@ -1,0 +1,242 @@
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  padding: 0;
+  background-color: #ffffff;
+}
+
+/* product cards */
+.product-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding-top: 50px;
+  justify-content: center;
+  /* max-height: 380px; */
+  padding-bottom: 50px;
+  flex: 3;
+  
+}
+
+.product-cart-cont{
+  display: flex;
+  flex-direction: row;
+}
+
+.product-card {
+  position: relative;
+  border: 1px solid #ccc;
+  border-radius: 15px;
+  width: 200px;
+  height: fit-content;
+  text-align: center;
+  background-color: #ffffff;
+  transition: filter 0.3s ease;
+  overflow: hidden;
+  z-index: 3;
+  line-height: 6px;
+  /* padding-bottom: 20px; */
+  padding: 5px;
+  /* margin: 0; */
+}
+
+.product-image {
+  height: 150px;
+  width: 95%;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.product-card:hover {
+  background-color: #9b9b9b;
+}
+
+.product-card:hover .product-image{
+  filter: brightness(50%);
+}
+
+.customer-nav-container{
+  display: flex;
+  justify-content: space-between;
+  flex-direction: row;
+  background-color: #3C5220;
+  width: 100%;
+  margin-top: 0;
+  z-index: 9999;
+}
+
+.customer-nav-navtop-left{
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+}
+
+.customer-nav-navtop-left li{
+  float: left;
+}
+
+.customer-nav-title{
+  padding-top: 15px;
+  padding-left: 15px;
+  font-size: 18px;
+  color: #FFB532;
+  font-weight: 600;
+}
+
+.customer-nav-navtop-right{
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+}
+
+.customer-nav-navtop-right li{
+  float: right;
+}
+
+.customer-nav-name{
+  padding-top: 17px;
+  padding-left: 10px;
+  padding-right: 18px;
+  font-size: 14px;
+  color: #FFB532;
+  font-weight:600
+}
+
+.customer-nav-navtop-center{
+  display: flex;
+  list-style-type: none;
+  margin: 0;
+  margin-left:5%;
+  padding: 0;
+}
+
+.customer-nav-navtop-center li{
+  padding-right: 60px;
+  font-size: 13px;
+  margin-top: 17px;
+}
+
+.customer-nav-navtop-center li a{
+  text-decoration: none;
+  color: #e8e7e3;
+}
+
+.customer-nav-navtop-center li a:hover{
+  text-decoration: none;
+  color: #FFB532;
+}
+
+.customer-nav-navtop-center li a.active{
+  text-decoration: none;
+  color: #FFB532;
+}
+
+
+.customer-home {
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-attachment: fixed;
+  max-height:100vh;
+  /* margin-top: -1.5%; */
+  padding:0;
+  z-index: 1;
+  text-align: center;
+}
+
+.customer-home-content {
+  padding-top: 10px;
+  font-size: 110px;
+  font-weight: bold;
+  background: linear-gradient(to right, #fff6d2, #0f771f);
+  letter-spacing: -7px;
+  transform: scaleY(0.9);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.customer-home-desc{
+  /* padding-top: -; */
+  /* margin-bottom: 50px; */
+  font-size: 27px;
+  font-weight: bold;
+  height: 200px;
+  /* background: linear-gradient(to right, #fff6d2, #0f771f); */
+  line-height: 40px;
+  transform: scaleY(0.9);
+  /* -webkit-background-clip: text; */
+  -webkit-text-fill-color: transparent;
+}
+
+.customer-content {
+  display: flex;
+  justify-content: center;
+  gap: 50px;
+  /* margin-top: 40px; */
+  /* margin-bottom: 100px; */
+  padding-bottom: 100px;
+  text-align: center;
+}
+
+button {
+  background: linear-gradient(to right, #ffc34c, #ff9900);
+  color: #ffffff;
+  font-size: 14px;
+  border: solid 1px transparent;
+  font-weight: bold;
+  padding: 10px 20px;
+  border-radius: 15px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+button:hover {
+  transition: background-color 0.8s ease;
+  background: linear-gradient(to right, hsl(36, 100%, 86%), #ffffff);
+  color: #ff9900;
+}
+
+
+.form-container {
+  margin-bottom: 20px;
+}
+
+input {
+  padding: 10px;
+  margin: 5px;
+  width: 200px;
+}
+
+.order-card {
+  position: relative;
+  border: 1px solid #ccc;
+  border-radius: 15px;
+  width: 200px;
+  height: fit-content;
+  text-align: center;
+  background-color: #ffffff;
+  transition: filter 0.3s ease;
+  overflow: hidden;
+  z-index: 3;
+  line-height: 6px;
+  /* padding-bottom: 20px; */
+  padding: 5px;
+  /* margin: 0; */
+}
+
+.order-image {
+  height: 150px;
+  width: 95%;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.order-card:hover {
+  background-color: #9b9b9b;
+}
+
+.order-card:hover .product-image{
+  filter: brightness(50%);
+}
