@@ -1,0 +1,26 @@
+const controller = require('./controller');
+
+module.exports = (app) => {
+  
+  // CORS headers
+  app.use((req, res, next) => {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,HEAD,OPTIONS,POST,PUT,DELETE');
+    res.setHeader('Access-Control-Allow-Headers', 'Origin,Accept, X-Requested-With, Content-Type, Access-Control-Request-Method, Access-Control-Request-Headers');
+    next();
+  });
+
+  // Routes
+  app.post('/signup', controller.signup);
+  app.post('/login', controller.login);
+  app.get('/find-all', controller.findAll);
+
+  // Add the route to get all products
+  app.get('/products', controller.getAllProducts);
+  
+  // Add the route to get all transactions
+  app.get('/transactions', controller.getAllTransactions);
+
+};
+
