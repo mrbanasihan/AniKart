@@ -1,25 +1,31 @@
 const User = require('./models/User');
 const Product = require('./models/Product');
 const Transaction = require('./models/Transaction');
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+
+const SECRET_KEY = 'secretkey'
 
 // Signup controller
 exports.signup = async (req, res) => {
   try {
-    const { firstName, middleName, lastName, email, password } = req.body;
-
+    const { firstName, middleName, lastName, email, password , userType } = req.body;
+    const hashedPassword = await bcrypt.hash(password, 10); // Hash the password
+    
     // Check if user already exists
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(400).json({ error: 'Email already registered' });
     }
 
-    // Create and save new user (plain-text password)
+    // Create and save new user 
     const newUser = new User({
       firstName,
       middleName,
       lastName,
       email,
-      password, // NO hashing
+      password: hashedPassword, 
+      userType: userType || 'customer', // Default to 'customer' if not provided
     });
 
     await newUser.save();
@@ -37,9 +43,17 @@ exports.login = async (req, res) => {
 
     // Find user
     const user = await User.findOne({ email });
-    if (!user || user.password !== password) {
-      return res.status(400).json({ error: 'Invalid email or password' });
+
+    if (!user) {
+      return res.status(400).json({ error: 'Invalid email' });
     }
+    const isPasswordValid = await bcrypt.compare(password, user.password); // Compare hashed password
+
+    if (!isPasswordValid) {
+      return res.status(400).json({ error: 'Invalid password' });
+    }
+
+    const token = jwt.sign({ userId: user._id }, SECRET_KEY, {expiresIn: '1hr'}); 
 
     res.status(200).json({ message: 'Login successful', userId: user._id });
   } catch (err) {
@@ -52,7 +66,7 @@ exports.login = async (req, res) => {
 exports.findAll = async (req, res) => {
   try {
     const users = await User.find();
-    res.json(users);
+    res.json(users); // BAKIT JSON?
   } catch (err) {
     res.status(500).json({ error: 'Failed to retrieve users' });
   }
@@ -109,3 +123,5 @@ exports.getTransactionsByUser = async (req, res) => {
     res.status(500).json({ error: 'Failed to fetch transactions' });
   }
 };
+
+

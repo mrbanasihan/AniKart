@@ -5,6 +5,7 @@ const productSchema = new mongoose.Schema({
   name: String, // Product Name
   description: String, // Product Description
   type: Number, // 1 = Crop, 2 = Poultry
+  price: Number, // Product Price
   quantity: Number, // Product Quantity
 }, {
   collection: 'products' // Name of the MongoDB collection
