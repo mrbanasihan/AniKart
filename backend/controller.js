@@ -3,6 +3,7 @@ const Product = require('./models/Product');
 const Transaction = require('./models/Transaction');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const mongoose = require('mongoose');
 
 const SECRET_KEY = 'secretkey'
 
@@ -124,4 +125,33 @@ exports.getTransactionsByUser = async (req, res) => {
   }
 };
 
+// Get all customers
+exports.getAllCustomers = async (req, res) => {
+  try {
+    const customers = await User.find({ userType: 'customer' }); // Fetch customers with userType 'customer'
+    res.status(200).json(customers); // Return the customers as JSON
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to fetch customers' });
+  }
+};
 
+// Add a product
+exports.addProduct = async (req, res) => {
+  try {
+    const { name, description, type, price, quantity } = req.body;
+    const product = new Product({
+      _id: new mongoose.Types.ObjectId().toString(), // Generate a new ObjectId
+      name,
+      description,
+      type,
+      price,
+      quantity,
+    });
+    await product.save();
+    res.status(201).json({ message: 'Product added successfully' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to add product' });
+  }
+};

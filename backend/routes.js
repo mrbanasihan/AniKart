@@ -22,5 +22,11 @@ module.exports = (app) => {
   // Add the route to get all transactions
   app.get('/transactions', controller.getAllTransactions);
 
+  // Add the route to get all customers
+  app.get('/customers', controller.getAllCustomers);
+
+  // Route to add product
+  app.post('/add-product', controller.addProduct);
+
 };
 
