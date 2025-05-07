@@ -1,15 +1,15 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const transactionSchema = new mongoose.Schema({
-  _id: String, // Transaction ID
-  productId: String, // Product ID
-  quantity: Number, // Product Quantity
-  status: Number, // 0=Pending, 1=Completed, 2=Cancelled
-  email: String, // User email
-  date: Date, // Transaction date
-  time: String, // Transaction time
-}, {
-  collection: 'transactions' // Name of the MongoDB collection
+  products: [{
+    productId: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' },
+    quantity: { type: Number, required: true }
+  }],
+  status: Number,
+  date: { type: Date, required: true, default: Date.now },
+  time: { type: String, required: true },
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  email: { type: String, required: true }
 });
 
-module.exports = mongoose.model('Transaction', transactionSchema); // Export the model
+export default mongoose.model('Transaction', transactionSchema);
