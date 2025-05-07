@@ -1,9 +1,12 @@
 const User = require('./models/User');
 const Product = require('./models/Product');
 const Transaction = require('./models/Transaction');
-const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
-const mongoose = require('mongoose');
+const Cart = require('./models/Cart');
+const bcrypt = require('bcryptjs'); // hide password
+const jwt = require('jsonwebtoken'); // token that follows the user
+const mongoose = require('mongoose'); // schema and to connect in mongodb
+// const cors = require('cors')
+// const bodyParser = require('body-parser') // parse data into json
 
 const SECRET_KEY = 'secretkey'
 
@@ -194,3 +197,116 @@ exports.deleteProduct = async (req, res) => {
     res.status(500).json({ error: 'Failed to delete product'});
   }
 }
+
+/// CART MANAGEMENT ///
+
+// Get all items in a user's cart
+exports.getCartItems = async (req, res) => {
+  try {
+    const cart = await Cart.findOne({ userId: req.userId }).populate('items.productId');
+    if (!cart) return res.status(200).json({ items: [], totalPrice: 0 });
+
+    res.status(200).json(cart);
+  } catch (err) {
+    console.error('Error fetching cart items:', err);
+    res.status(500).json({ error: 'Server error' });
+  }
+};
+
+// Add item to cart
+exports.addItemToCart = async (req, res) => {
+  const { productId, quantity } = req.body;
+
+  try {
+    let cart = await Cart.findOne({ userId: req.userId });
+
+    if (!cart) {
+      cart = new Cart({ userId: req.userId, items: [] });
+    }
+
+    const existingItem = cart.items.find(item => item.productId.toString() === productId);
+    if (existingItem) {
+      existingItem.quantity += quantity;
+    } else {
+      cart.items.push({ productId, quantity });
+    }
+
+    // Recalculate total price
+    let totalPrice = 0;
+    for (const item of cart.items) {
+      const product = await Product.findById(item.productId);
+      if (product) {
+        totalPrice += product.price * item.quantity;
+      }
+    }
+
+    cart.totalPrice = totalPrice;
+    await cart.save();
+
+    res.status(200).json({ message: 'Item added to cart', cart });
+  } catch (err) {
+    console.error('Error adding item to cart:', err);
+    res.status(500).json({ error: 'Failed to add item to cart' });
+  }
+};
+
+// Delete item from cart
+exports.deleteItemFromCart = async (req, res) => {
+  const { productId } = req.body;
+
+  try {
+    let cart = await Cart.findOne({ userId: req.userId });
+
+    if (!cart) {
+      return res.status(404).json({ message: 'Cart not found' });
+    }
+
+    cart.items = cart.items.filter(item => item.productId.toString() !== productId);
+
+    // Recalculate total price
+    let totalPrice = 0;
+    for (const item of cart.items) {
+      const product = await Product.findById(item.productId);
+      if (product) {
+        totalPrice += product.price * item.quantity;
+      }
+    }
+
+    cart.totalPrice = totalPrice;
+    await cart.save();
+
+    res.status(200).json({ message: 'Item deleted', cart });
+  } catch (err) {
+    console.error('Error deleting item from cart:', err);
+    res.status(500).json({ error: 'Error deleting item' });
+  }
+};
+
+// Count total items in the cart
+exports.countItemsInCart = async (req, res) => {
+  try {
+    const cart = await Cart.findOne({ userId: req.userId });
+    const totalCount = cart ? cart.items.reduce((sum, item) => sum + item.quantity, 0) : 0;
+
+    res.status(200).json({ totalCount });
+  } catch (err) {
+    console.error('Error counting cart items:', err);
+    res.status(500).json({ error: 'Failed to count items' });
+  }
+};
+
+// Get total price of cart
+exports.getTotalPrice = async (req, res) => {
+  try {
+    const cart = await Cart.findOne({ userId: req.userId }).populate('items.productId');
+    const totalPrice = cart
+      ? cart.items.reduce((sum, item) => sum + (item.productId?.price || 0) * item.quantity, 0)
+      : 0;
+
+    res.status(200).json({ totalPrice });
+  } catch (err) {
+    console.error('Error calculating total price:', err);
+    res.status(500).json({ error: 'Failed to calculate total price' });
+  }
+};
+

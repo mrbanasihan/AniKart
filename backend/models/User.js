@@ -13,4 +13,4 @@ const userSchema = new mongoose.Schema({
 
 const User = mongoose.model('User', userSchema); // Create the User model using the schema
 
-module.exports = User; // Export the User model
+module.exports = User; // To use the mongoose or User schema in the project
