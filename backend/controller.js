@@ -167,8 +167,10 @@ exports.getCartItems = async (req, res) => {
   try {
     const cart = await Cart.findOne({ userId: req.userId }).populate('items.productId');
     if (!cart) return res.status(200).json({ items: [], totalPrice: 0 });
-    res.json(cart);
+
+    res.status(200).json(cart);
   } catch (err) {
+    console.error('Error fetching cart items:', err);
     res.status(500).json({ error: 'Server error' });
   }
 };
@@ -176,6 +178,7 @@ exports.getCartItems = async (req, res) => {
 // Add item to cart
 exports.addItemToCart = async (req, res) => {
   const { productId, quantity } = req.body;
+
   try {
     let cart = await Cart.findOne({ userId: req.userId });
 
@@ -190,18 +193,21 @@ exports.addItemToCart = async (req, res) => {
       cart.items.push({ productId, quantity });
     }
 
-    // Update total price
-    const totalPrice = await cart.items.reduce(async (accPromise, item) => {
-      const acc = await accPromise;
+    // Recalculate total price
+    let totalPrice = 0;
+    for (const item of cart.items) {
       const product = await Product.findById(item.productId);
-      return acc + (product.price * item.quantity);
-    }, Promise.resolve(0));
+      if (product) {
+        totalPrice += product.price * item.quantity;
+      }
+    }
 
     cart.totalPrice = totalPrice;
-
     await cart.save();
+
     res.status(200).json({ message: 'Item added to cart', cart });
   } catch (err) {
+    console.error('Error adding item to cart:', err);
     res.status(500).json({ error: 'Failed to add item to cart' });
   }
 };
@@ -209,47 +215,59 @@ exports.addItemToCart = async (req, res) => {
 // Delete item from cart
 exports.deleteItemFromCart = async (req, res) => {
   const { productId } = req.body;
-  try {
-    const cart = await Cart.findOneAndUpdate(
-      { userId: req.userId },
-      { $pull: { items: { productId } } },
-      { new: true }
-    ).populate('items.productId');
 
-    if (!cart) return res.status(404).json({ message: 'Cart not found' });
+  try {
+    let cart = await Cart.findOne({ userId: req.userId });
+
+    if (!cart) {
+      return res.status(404).json({ message: 'Cart not found' });
+    }
+
+    cart.items = cart.items.filter(item => item.productId.toString() !== productId);
 
     // Recalculate total price
-    cart.totalPrice = cart.items.reduce((sum, item) => {
-      return sum + (item.productId.price * item.quantity);
-    }, 0);
+    let totalPrice = 0;
+    for (const item of cart.items) {
+      const product = await Product.findById(item.productId);
+      if (product) {
+        totalPrice += product.price * item.quantity;
+      }
+    }
 
+    cart.totalPrice = totalPrice;
     await cart.save();
-    res.json({ message: 'Item deleted', cart });
+
+    res.status(200).json({ message: 'Item deleted', cart });
   } catch (err) {
+    console.error('Error deleting item from cart:', err);
     res.status(500).json({ error: 'Error deleting item' });
   }
 };
 
-// Count total items
+// Count total items in the cart
 exports.countItemsInCart = async (req, res) => {
   try {
     const cart = await Cart.findOne({ userId: req.userId });
-    const totalCount = cart?.items.reduce((sum, item) => sum + item.quantity, 0) || 0;
-    res.json({ totalCount });
+    const totalCount = cart ? cart.items.reduce((sum, item) => sum + item.quantity, 0) : 0;
+
+    res.status(200).json({ totalCount });
   } catch (err) {
+    console.error('Error counting cart items:', err);
     res.status(500).json({ error: 'Failed to count items' });
   }
 };
 
-// Get total price
+// Get total price of cart
 exports.getTotalPrice = async (req, res) => {
   try {
     const cart = await Cart.findOne({ userId: req.userId }).populate('items.productId');
-    const totalPrice = cart?.items.reduce((sum, item) => sum + (item.productId.price * item.quantity), 0) || 0;
-    res.json({ totalPrice });
+    const totalPrice = cart
+      ? cart.items.reduce((sum, item) => sum + (item.productId?.price || 0) * item.quantity, 0)
+      : 0;
+
+    res.status(200).json({ totalPrice });
   } catch (err) {
+    console.error('Error calculating total price:', err);
     res.status(500).json({ error: 'Failed to calculate total price' });
   }
 };
-
-
