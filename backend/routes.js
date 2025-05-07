@@ -11,9 +11,10 @@ module.exports = (app) => {
     next();
   });
 
-  // Routes
+  // Auth Routes
   app.post('/signup', controller.signup);
   app.post('/login', controller.login);
+
   app.get('/find-all', controller.findAll);
 
   // Add the route to get all products
@@ -28,5 +29,10 @@ module.exports = (app) => {
   // Route to add product
   app.post('/add-product', controller.addProduct);
 
+  // Route to edit product
+  app.put('/edit-product/:id', controller.updateProduct);
+
+  // Route to delete product
+  app.delete('/product', controller.deleteProduct);
 };
 

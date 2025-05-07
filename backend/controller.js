@@ -155,3 +155,42 @@ exports.addProduct = async (req, res) => {
     res.status(500).json({ error: 'Failed to add product' });
   }
 };
+
+// Update a product
+exports.updateProduct = async (req, res) => {
+  try {
+    const { id, name, description, type, price, quantity } = req.body;
+    const product = await Product.findById(id);
+    if (!product) {
+      return res.status(404).json({ error: 'Product not found' });
+    } 
+    product.name = name;
+    product.description = description;
+    product.type = type;
+    product.price = price;
+    product.quantity = quantity;
+    await product.save();
+    res.status(200).json({ message: 'Product updated successfully' });
+  }
+  catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to update product' });
+  }
+}
+
+// Delete a product
+exports.deleteProduct = async (req, res) => {
+  try {
+    const { id } = req.body;
+    const product = Product.deleteOne({ _id: id });
+
+    if (prduct.deletedCount === 0) {
+      return res.status(404).json({ error: 'Product not found' });
+    }
+
+    res.status(200).json({ message: 'Product deleted successfully' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to delete product'});
+  }
+}
