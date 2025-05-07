@@ -1,9 +1,12 @@
 const User = require('./models/User');
 const Product = require('./models/Product');
 const Transaction = require('./models/Transaction');
-const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
-const mongoose = require('mongoose');
+const Cart = require('./models/Cart');
+const bcrypt = require('bcryptjs'); // hide password
+const jwt = require('jsonwebtoken'); // token that follows the user
+const mongoose = require('mongoose'); // schema and to connect in mongodb
+// const cors = require('cors')
+// const bodyParser = require('body-parser') // parse data into json
 
 const SECRET_KEY = 'secretkey'
 
@@ -155,3 +158,98 @@ exports.addProduct = async (req, res) => {
     res.status(500).json({ error: 'Failed to add product' });
   }
 };
+
+
+/// CART MANAGEMENT ///
+
+// Get all items in a user's cart
+exports.getCartItems = async (req, res) => {
+  try {
+    const cart = await Cart.findOne({ userId: req.userId }).populate('items.productId');
+    if (!cart) return res.status(200).json({ items: [], totalPrice: 0 });
+    res.json(cart);
+  } catch (err) {
+    res.status(500).json({ error: 'Server error' });
+  }
+};
+
+// Add item to cart
+exports.addItemToCart = async (req, res) => {
+  const { productId, quantity } = req.body;
+  try {
+    let cart = await Cart.findOne({ userId: req.userId });
+
+    if (!cart) {
+      cart = new Cart({ userId: req.userId, items: [] });
+    }
+
+    const existingItem = cart.items.find(item => item.productId.toString() === productId);
+    if (existingItem) {
+      existingItem.quantity += quantity;
+    } else {
+      cart.items.push({ productId, quantity });
+    }
+
+    // Update total price
+    const totalPrice = await cart.items.reduce(async (accPromise, item) => {
+      const acc = await accPromise;
+      const product = await Product.findById(item.productId);
+      return acc + (product.price * item.quantity);
+    }, Promise.resolve(0));
+
+    cart.totalPrice = totalPrice;
+
+    await cart.save();
+    res.status(200).json({ message: 'Item added to cart', cart });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to add item to cart' });
+  }
+};
+
+// Delete item from cart
+exports.deleteItemFromCart = async (req, res) => {
+  const { productId } = req.body;
+  try {
+    const cart = await Cart.findOneAndUpdate(
+      { userId: req.userId },
+      { $pull: { items: { productId } } },
+      { new: true }
+    ).populate('items.productId');
+
+    if (!cart) return res.status(404).json({ message: 'Cart not found' });
+
+    // Recalculate total price
+    cart.totalPrice = cart.items.reduce((sum, item) => {
+      return sum + (item.productId.price * item.quantity);
+    }, 0);
+
+    await cart.save();
+    res.json({ message: 'Item deleted', cart });
+  } catch (err) {
+    res.status(500).json({ error: 'Error deleting item' });
+  }
+};
+
+// Count total items
+exports.countItemsInCart = async (req, res) => {
+  try {
+    const cart = await Cart.findOne({ userId: req.userId });
+    const totalCount = cart?.items.reduce((sum, item) => sum + item.quantity, 0) || 0;
+    res.json({ totalCount });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to count items' });
+  }
+};
+
+// Get total price
+exports.getTotalPrice = async (req, res) => {
+  try {
+    const cart = await Cart.findOne({ userId: req.userId }).populate('items.productId');
+    const totalPrice = cart?.items.reduce((sum, item) => sum + (item.productId.price * item.quantity), 0) || 0;
+    res.json({ totalPrice });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to calculate total price' });
+  }
+};
+
+

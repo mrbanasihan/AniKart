@@ -1,3 +1,5 @@
+// uses the routes
+
 const controller = require('./controller');
 
 module.exports = (app) => {
@@ -27,6 +29,13 @@ module.exports = (app) => {
 
   // Route to add product
   app.post('/add-product', controller.addProduct);
+
+  app.get('/list-cartItems', controller.getCartItems);
+  app.post('/add-item', controller.addItemToCart);
+  app.delete('/delete-item', controller.deleteItemFromCart);
+  app.get('/countall-items', controller.countItemsInCart);
+  app.get('/total-price', controller.getTotalPrice);
+  
 
 };
 
