@@ -76,25 +76,9 @@ exports.findAll = async (req, res) => {
   }
 };
 
-// Dummy: Get all products and transactions
-exports.getAllProducts = async (req, res) => {
-  try {
-    const products = await Product.find();
-    res.json(products);
-  } catch (err) {
-    res.status(500).json({ error: 'Failed to fetch products' });
-  }
-};
 
-// Dummy: Get all transactions
-exports.getAllTransactions = async (req, res) => {
-  try {
-    const transactions = await Transaction.find();
-    res.json(transactions);
-  } catch (err) {
-    res.status(500).json({ error: 'Failed to fetch transactions' });
-  }
-};
+
+
 
 // Dummy: add a transaction
 exports.addTransaction = async (req, res) => {
@@ -139,20 +123,43 @@ exports.getAllCustomers = async (req, res) => {
   }
 };
 
+/// PRODUCT MANAGEMENT ///
+
+// Get all products
+exports.getAllProducts = async (req, res) => {
+  try {
+    const products = await Product.find();
+    res.json(products);
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to fetch products' });
+  }
+};
+
 // Add a product
 exports.addProduct = async (req, res) => {
   try {
     const { name, description, type, price, quantity } = req.body;
-    const product = new Product({
-      _id: new mongoose.Types.ObjectId().toString(), // Generate a new ObjectId
-      name,
-      description,
-      type,
-      price,
-      quantity,
-    });
-    await product.save();
-    res.status(201).json({ message: 'Product added successfully' });
+
+    const existingProduct = await Product.findOne({ name });
+
+    if (existingProduct) {
+      const newQuantity = existingProduct.quantity + quantity
+      await Product.updateOne({name}, {
+      $set: {quantity: newQuantity} 
+      })
+      res.status(200).json({ message: 'Product quantity updated successfully instead of adding a new one' });
+    } else {
+      const product = new Product({
+        _id: new mongoose.Types.ObjectId().toString(), // Generate a new ObjectId
+        name,
+        description,
+        type,
+        price,
+        quantity,
+      });
+      await product.save();
+      res.status(201).json({ message: 'Product added successfully' });
+    }
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to add product' });
@@ -185,9 +192,9 @@ exports.updateProduct = async (req, res) => {
 exports.deleteProduct = async (req, res) => {
   try {
     const { id } = req.body;
-    const product = Product.deleteOne({ _id: id });
+    const product = await Product.deleteOne({ _id: id });
 
-    if (prduct.deletedCount === 0) {
+    if (product.deletedCount === 0) {
       return res.status(404).json({ error: 'Product not found' });
     }
 
@@ -309,4 +316,79 @@ exports.getTotalPrice = async (req, res) => {
     res.status(500).json({ error: 'Failed to calculate total price' });
   }
 };
+
+/// ADMIN ORDER FULFILLMENT ///
+
+// Get all transactions
+exports.getAllTransactions = async (req, res) => {
+  try {
+    const transactions = await Transaction.find();
+    res.json(transactions);
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to fetch transactions' });
+  }
+};
+
+/// Sales Report ///
+
+exports.filterSales = async (req, res) => {
+  try { 
+    const now = new Date();
+    let date;
+
+    const period = req.body.period;
+
+    switch(period) {
+      case 'weekly':
+        date = new Date(now.setDate(now.getDate() - 7));
+        break;
+      case 'monthly':
+        date = new Date(now.getFullYear(), now.getMonth(), 1);
+        break;
+      case 'annual':
+        date = new Date(now.getFullYear(), 0, 1);
+        break;
+    }
+
+    let transactions;
+
+    if(period == 'weekly' || period == 'monthly' || period == 'annual') {
+      transactions = await Transaction.find({date: { $gte: date}}).populate('productId');
+    } else {
+      transactions = await Transaction.find().populate('productId');
+    }
+
+
+    const salesSummary = {};
+    let totalIncome = 0;
+
+    transactions.forEach(transaction => {
+      const product = transaction.productId;
+      const income = product.price * transaction.quantity;
+
+      if (!salesSummary[product._id]) {
+        salesSummary[product._id] = {
+          name: product.name,
+          type: product.type,
+          price: product.price,
+          totalSold: transaction.quantity,
+          totalProductIncome: income,
+        };
+      } else {
+        salesSummary[product._id].totalSold += transaction.quantity;
+        salesSummary[product._id].totalProductIncome += income;
+      }
+
+      totalIncome += income;
+    });
+
+    res.json({
+      products: salesSummary,
+      Total: totalIncome
+    });
+
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to fetch summary' });
+  }
+}
 
