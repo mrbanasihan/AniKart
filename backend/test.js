@@ -1,0 +1,76 @@
+const needle = require('needle');
+
+const baseUrl = 'http://localhost:5000';
+
+
+// Sign up
+
+async function signup() {
+    const user = {
+        firstName: 'Juan',
+        middleName: 'T',
+        lastName: 'Santos',
+        email: 'juan.santos@gmail.com',
+        password: 'P@ssword123',
+        userType: ''
+    };
+    const res = await needle('post', `${baseUrl}/signup`, user, { json: true });
+    console.log('Signup:', res.body);
+}
+
+async function login() {
+    const user = {
+        email: 'juan.santos@gmail.com',
+        password: 'P@ssword123',
+    }
+    const res = await needle('post', `${baseUrl}/login`, user, { json: true });
+    console.log('Login:', res.body);
+}
+
+async function getProducts() {
+    const res = await needle('get', `${baseUrl}/products`);
+    console.log('Products:', res.body);
+}
+
+async function addProduct() {
+    const product = {
+        name: 'Ribeye Steak',
+        description: 'Beef',
+        type: 2,
+        price: 1189,
+        quantity: 7
+    };
+    const res = await needle('post', `${baseUrl}/products`, product, { json: true });
+    console.log('Add product:', res.body);
+}
+
+async function editProduct() {
+    const product = {
+        id: "681ba5a3454e8527642474ac",
+        name: "Steak",
+        description: "ribeye",
+        type: 1,
+        price: 2000,
+        quantity: 9
+    }
+    const res = await needle('put', `${baseUrl}/products`, product, { json: true });
+    console.log('Update product:', res.body);
+}
+
+async function deleteProduct() {
+    const product = {
+        id: "681ba5a3454e8527642474ac"
+    }
+    const res = await needle('delete', `${baseUrl}/products`, product, { json: true });
+    console.log('Delete product:', res.body);
+}
+
+async function run() {
+    await signup();
+    await login();
+    await getProducts();
+    await addProduct();
+    await addProduct();
+    await editProduct();
+    await deleteProduct();
+}
