@@ -76,10 +76,6 @@ exports.findAll = async (req, res) => {
   }
 };
 
-
-
-
-
 // Dummy: add a transaction
 exports.addTransaction = async (req, res) => {
   try {
@@ -124,7 +120,6 @@ exports.getAllCustomers = async (req, res) => {
 };
 
 /// PRODUCT MANAGEMENT ///
-
 // Get all products
 exports.getAllProducts = async (req, res) => {
   try {
@@ -207,112 +202,124 @@ exports.deleteProduct = async (req, res) => {
 
 /// CART MANAGEMENT ///
 
-// Get all items in a user's cart
+// GET /get-cart-items
 exports.getCartItems = async (req, res) => {
-  try {
-    const cart = await Cart.findOne({ userId: req.userId }).populate('items.productId');
-    if (!cart) return res.status(200).json({ items: [], totalPrice: 0 });
+  const { userId } = req.query;  // Use query params to get the userId
 
-    res.status(200).json(cart);
+  try {
+    const cart = await Cart.findOne({ user: userId }).populate('items.product');
+
+    if (!cart) {
+      return res.status(404).json({ error: 'Cart not found' });
+    }
+
+    const total = cart.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+    res.json({ items: cart.items, total });
   } catch (err) {
-    console.error('Error fetching cart items:', err);
-    res.status(500).json({ error: 'Server error' });
+    res.status(500).json({ error: 'Failed to retrieve cart items' });
   }
 };
 
-// Add item to cart
+
+// POST /add-item
 exports.addItemToCart = async (req, res) => {
-  const { productId, quantity } = req.body;
+  const { userId, productId, quantity } = req.body;
+
+  console.log('Received data:', { userId, productId, quantity });
 
   try {
-    let cart = await Cart.findOne({ userId: req.userId });
+    const product = await Product.findById(productId);
+    if (!product) return res.status(404).json({ error: 'Product not found' });
 
+    console.log('Product found:', product);
+
+    const cart = await Cart.findOne({ user: userId });
     if (!cart) {
-      cart = new Cart({ userId: req.userId, items: [] });
+      const newCart = new Cart({
+        user: userId,
+        items: [{
+          product: product._id,
+          name: product.name,
+          price: product.price,
+          quantity
+        }]
+      });
+      await newCart.save();
+      console.log('New cart created with item');
+      return res.status(201).json({ message: 'Cart created and item added' });
     }
 
-    const existingItem = cart.items.find(item => item.productId.toString() === productId);
+    const existingItem = cart.items.find(item => item.product === productId);
     if (existingItem) {
       existingItem.quantity += quantity;
     } else {
-      cart.items.push({ productId, quantity });
+      cart.items.push({
+        product: product._id,
+        name: product.name,
+        price: product.price,
+        quantity
+      });
     }
 
-    // Recalculate total price
-    let totalPrice = 0;
-    for (const item of cart.items) {
-      const product = await Product.findById(item.productId);
-      if (product) {
-        totalPrice += product.price * item.quantity;
-      }
-    }
-
-    cart.totalPrice = totalPrice;
     await cart.save();
-
-    res.status(200).json({ message: 'Item added to cart', cart });
+    res.json({ message: 'Item added to cart' });
   } catch (err) {
-    console.error('Error adding item to cart:', err);
+    console.error('Error occurred:', err); // Log the error to see what went wrong
     res.status(500).json({ error: 'Failed to add item to cart' });
   }
 };
 
-// Delete item from cart
+
+// POST /delete-item
 exports.deleteItemFromCart = async (req, res) => {
-  const { productId } = req.body;
+  const { userId, productId } = req.body;
 
   try {
-    let cart = await Cart.findOne({ userId: req.userId });
+    const cart = await Cart.findOne({ user: userId });
 
     if (!cart) {
-      return res.status(404).json({ message: 'Cart not found' });
+      return res.status(404).json({ error: 'Cart not found' });
     }
 
-    cart.items = cart.items.filter(item => item.productId.toString() !== productId);
-
-    // Recalculate total price
-    let totalPrice = 0;
-    for (const item of cart.items) {
-      const product = await Product.findById(item.productId);
-      if (product) {
-        totalPrice += product.price * item.quantity;
-      }
+    const itemIndex = cart.items.findIndex(item => item.product.toString() === productId);
+    if (itemIndex === -1) {
+      return res.status(404).json({ error: 'Item not found in cart' });
     }
 
-    cart.totalPrice = totalPrice;
+    cart.items.splice(itemIndex, 1);  // Remove the item from the cart
+
     await cart.save();
-
-    res.status(200).json({ message: 'Item deleted', cart });
+    res.json({ message: 'Item deleted from cart' });
   } catch (err) {
-    console.error('Error deleting item from cart:', err);
-    res.status(500).json({ error: 'Error deleting item' });
+    res.status(500).json({ error: 'Failed to delete item from cart' });
   }
 };
 
-// Count total items in the cart
+
+// GET /countall-items
 exports.countItemsInCart = async (req, res) => {
   try {
-    const cart = await Cart.findOne({ userId: req.userId });
-    const totalCount = cart ? cart.items.reduce((sum, item) => sum + item.quantity, 0) : 0;
+    const cart = await Cart.findOne({ user: req.body.userId });
+    if (!cart) return res.json({ count: 0 });
 
-    res.status(200).json({ totalCount });
+    const count = cart.items.reduce((sum, item) => sum + item.quantity, 0);
+    res.json({ count });
   } catch (err) {
-    console.error('Error counting cart items:', err);
-    res.status(500).json({ error: 'Failed to count items' });
+    res.status(500).json({ error: 'Failed to count items in cart' });
   }
 };
 
-// Get total price of cart
+
+// GET /total-price
 exports.getTotalPrice = async (req, res) => {
   try {
-    const cart = await Cart.findOne({ userId: req.userId }).populate('items.productId');
-    const totalPrice = cart
-      ? cart.items.reduce((sum, item) => sum + (item.productId?.price || 0) * item.quantity, 0)
-      : 0;
+    const cart = await Cart.findOne({ user: req.body.userId });
+    if (!cart) return res.json({ total: 0 });
 
-    res.status(200).json({ totalPrice });
+    const total = cart.items.reduce((sum, item) => sum + item.price * item.quantity, 0); // ! I just added this to check if working thru needle
+    res.json({ total });
   } catch (err) {
-    console.error('Error calculating total price:', err);
     res.status(500).json({ error: 'Failed to calculate total price' });
   }
 };

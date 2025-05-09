@@ -8,6 +8,8 @@ const PORT = 5000;
 
 // connect to express app
 const app = express();
+app.use(express.json()); 
+
 const routes = require('./routes');
 
 app.use(bodyParser.json());
