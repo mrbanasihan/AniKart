@@ -2,11 +2,11 @@ const mongoose = require('mongoose');
 
 const productSchema = new mongoose.Schema({
   _id: String, // Product ID
-  name: String, // Product Name
+  name: {type: String, required: true}, // Product Name
   description: String, // Product Description
-  type: Number, // 1 = Crop, 2 = Poultry
-  price: Number, // Product Price
-  quantity: Number, // Product Quantity
+  type: {type: Number, required: true}, // 1 = Crop, 2 = Poultry
+  price: {type: Number, required: true}, // Product Price
+  quantity: {type: Number, required: true}, // Product Quantity
 }, {
   collection: 'products' // Name of the MongoDB collection
 });
