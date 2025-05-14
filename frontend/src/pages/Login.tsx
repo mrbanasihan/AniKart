@@ -32,7 +32,15 @@ const Login = () => {
         if (!res.ok) {
             throw new Error(data.error || 'Login failed');
         }
-        navigate('/shop'); // Redirect to shop page on successful login
+
+        if (data.userType === 'customer') {
+            navigate('/shop'); // Redirect to shop page on successful login if customer type
+        } else if (data.userType === 'admin') {
+            navigate('/products'); // Redirect to products page on successful login if admin type
+        } else {
+            throw new Error('Unknown user type');
+        }
+
         } catch (error: any) {
         alert('Error logging in: ' + error.message);
         }

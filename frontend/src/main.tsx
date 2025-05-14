@@ -9,6 +9,7 @@ import './index.css'
 import Shop from './pages/Shop.tsx';
 import Order from './pages/Orders.tsx';
 import AccountManagement from './pages/AccountManagement.tsx';
+import ProductsPage from './pages/ProductsPage.tsx';
 
 // Import necessary modules and components from React and React Router DOM
 const router = createBrowserRouter([
@@ -18,6 +19,7 @@ const router = createBrowserRouter([
   { path: '/shop', element: <Shop />},
   { path: '/orders', element: <Order />},
   { path: '/accounts', element: <AccountManagement />},
+  { path: '/products', element: <ProductsPage />},
 ]);
 
 // This is the entry point of the application
