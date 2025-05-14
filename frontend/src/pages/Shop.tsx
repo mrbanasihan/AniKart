@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ProductCard } from "./components/ProductCard";
+import CustomerNavBar from './components/CustomerNavBar';
 
 // Define the Product interface to type the product data
 interface Product {
@@ -42,26 +43,25 @@ const Shop = () => {
   }, []); // Empty dependency array ensures the effect runs once
 
   return (
-    <div>
-      <h2>Product List</h2> {/* Title of the page */}
-      {error && <p>{error}</p>} {/* Display error message if any */}
-      {products.length === 0 ? (
-        <p>No products found.</p> // If no products, display message
-      ) : (
-        <div className="app"> 
-            <div className='product-cart-cont'> 
-                <div className="product-list">
-                    {products.map(product => ( // Map through products and render ProductCard for each product
-                        <ProductCard  
-                            product={product} 
-                        />
-                    ))}
-                </div>
-            </div>
-        </div>
-      )}
-      <button onClick={()=> navigate('/orders')}>Orders</button> {/* Button to navigate to orders page */}
-    </div>
+    <>
+      <CustomerNavBar/> {/* Navigation bar component */}
+      <div className="flex flex-col items-center justify-start min-h-screen"> {/* Main container with flexbox layout */}
+        <h2 className="text-2xl font-bold mb-4">Product List</h2> {/* Title of the page */}
+        {error && <p className="text-red-500">{error}</p>} {/* Display error message if any */}
+        {products.length === 0 ? (
+          <p className="text-gray-500">No products found.</p> // If no products, display message
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"> 
+            {products.map(product => ( // Map through products and render ProductCard for each product
+              <ProductCard  
+                product={product} 
+                key={product._id}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </>
   );
 };
 

@@ -7,13 +7,15 @@ export default function Root() {
 
     return (
         <> 
-            <div className="customer-home">
-                <div className="customer-home-content">
-                    <h2>Farm to Table</h2> {/* This is the main heading of the page */}
+            <div className="customer-home flex flex-col justify-center items-center h-screen">
+                <div className="customer-home-content text-center py-10">
+                    <h2 className="text-12xl font-bold text-green-600">Farm to Table</h2> {/* Main heading */}
                 </div>
-                <div className="customer-content">
+                <div className="customer-content flex justify-center">
                     {/* Button to navigate to the sign up page */}
-                    <button className="signup" onClick={() => navigate('/signup')}> 
+                    <button 
+                        className="signup bg-green-500 text-white px-6 py-3 rounded-lg shadow-md hover:bg-green-600 transition"
+                        onClick={() => navigate('/signup')}> 
                         Get Started
                     </button>
                 </div>

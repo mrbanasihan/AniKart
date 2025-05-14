@@ -39,14 +39,46 @@ const Login = () => {
     };
 
     return (
-        <form onSubmit={handleSubmit}> {/*Handle form submission*/}
-        <h2>Sign In</h2> {/* Form title */}
-        {/* Input fields for email and password */}
-        <input type="email" name="email" placeholder="Email Address" onChange={handleChange} required />
-        <input type="password" name="password" placeholder="Password" onChange={handleChange} required /> <br />
-        <button type="submit">Sign In</button> {/* Submit button */}
-        <p>Don't have an account? <a href="/signup">Sign Up</a></p> {/* Link to sign up page */}
-        </form>
+        <div className="flex items-center justify-center min-h-screen">
+            <form
+                onSubmit={handleSubmit}
+                className="bg-white p-8 rounded shadow-md w-full max-w-sm"
+            >
+                <h2 className="text-2xl font-bold mb-6 text-center">Sign In</h2>
+                <div className="mb-4">
+                    <input
+                        type="email"
+                        name="email"
+                        placeholder="Email Address"
+                        onChange={handleChange}
+                        required
+                        className="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                </div>
+                <div className="mb-6">
+                    <input
+                        type="password"
+                        name="password"
+                        placeholder="Password"
+                        onChange={handleChange}
+                        required
+                        className="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                </div>
+                <button
+                    type="submit"
+                    className="w-full bg-blue-500 text-white py-2 rounded hover:bg-blue-600 transition"
+                >
+                    Sign In
+                </button>
+                <p className="mt-4 text-center text-sm">
+                    Don't have an account?{' '}
+                    <a href="/signup" className="text-blue-500 hover:underline">
+                        Sign Up
+                    </a>
+                </p>
+            </form>
+        </div>
     );
 };
 

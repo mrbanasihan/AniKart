@@ -56,19 +56,75 @@ const Signup = () => {
   };
 
   return ( // Render the signup form
-    <form onSubmit={handleSubmit}> {/*Handle form submission*/}
-      <h2>Create an Account</h2> {/* Form title */}
-      {/* Input fields for user information */}
-      <input name="firstName" placeholder="First Name" onChange={handleChange} required /> 
-      <input name="middleName" placeholder="Middle Name (optional)" onChange={handleChange} /> 
-      <input name="lastName" placeholder="Last Name" onChange={handleChange} required /> <br />
-      <input name="email" placeholder="Email Address" onChange={handleChange} required /> 
-      <input type="password" name="password" placeholder="Password" onChange={handleChange} required /> <br />
-      <button type="submit">Sign Up</button> <br /> {/* Submit button */}
-      {/* Button to navigate to the sign-in page */}
-      <p>Already have an account?</p>
-      <button type="button" onClick={() => navigate('/signin')}>Sign In</button> {/* Sign In button */}
-    </form>
+    <div className="flex justify-center items-center min-h-screen ">
+      <form
+        onSubmit={handleSubmit}
+        className="bg-white p-8 rounded-lg shadow-md w-full max-w-md"
+      >
+        <h2 className="text-2xl font-bold mb-6 text-center">Create an Account</h2>
+        <div className="mb-4">
+          <input
+            name="firstName"
+            placeholder="First Name"
+            onChange={handleChange}
+            required
+            className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+        <div className="mb-4">
+          <input
+            name="middleName"
+            placeholder="Middle Name (optional)"
+            onChange={handleChange}
+            className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+        <div className="mb-4">
+          <input
+            name="lastName"
+            placeholder="Last Name"
+            onChange={handleChange}
+            required
+            className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+        <div className="mb-4">
+          <input
+            name="email"
+            placeholder="Email Address"
+            onChange={handleChange}
+            required
+            className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+        <div className="mb-6">
+          <input
+            type="password"
+            name="password"
+            placeholder="Password"
+            onChange={handleChange}
+            required
+            className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+        <button
+          type="submit"
+          className="w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600 transition"
+        >
+          Sign Up
+        </button>
+        <p className="text-center mt-4">
+          Already have an account?{' '}
+          <button
+            type="button"
+            onClick={() => navigate('/signin')}
+            className="text-blue-500"
+          >
+            Sign In
+          </button>
+        </p>
+      </form>
+    </div>
   );
 };
 

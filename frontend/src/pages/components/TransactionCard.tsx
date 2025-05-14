@@ -30,16 +30,20 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order }) => {
     } = order;
 
     return ( // This component displays the order details in a card format
-        <div className="order-card">
-            <img className="order-image" src={productImage} alt={productId} />
-            <div className='order-each-info'>
-                <h3 className="order-name">{productId}</h3>
-                <p className="order-quantity">Quantity: {quantity}</p>
-                <p className="order-status">Status: {status}</p>
-                <p className="email">Email: {email}</p>
-                <div>
-                    <p className="order-date">Date Ordered: {dateOrdered}</p>
-                    <p className="order-time">Time: {time}</p>
+        <div className="bg-white shadow-md rounded-lg p-4 flex flex-col md:flex-row items-center">
+            <img
+                className="w-24 h-24 object-cover rounded-md md:mr-4"
+                src={productImage}
+                alt={productId}
+            />
+            <div className="flex flex-col space-y-2">
+                <h3 className="text-lg font-semibold text-gray-800">{productId}</h3>
+                <p className="text-sm text-gray-600">Quantity: {quantity}</p>
+                <p className="text-sm text-gray-600">Status: {status}</p>
+                <p className="text-sm text-gray-600">Email: {email}</p>
+                <div className="text-sm text-gray-600">
+                    <p>Date Ordered: {dateOrdered}</p>
+                    <p>Time: {time}</p>
                 </div>
             </div>
         </div>
