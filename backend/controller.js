@@ -77,25 +77,26 @@ exports.findAll = async (req, res) => {
 };
 
 // Dummy: add a transaction
-exports.addTransaction = async (req, res) => {
-  try {
-    const { productId, quantity, status, email } = req.body;
-    const transaction = new Transaction({
-      _id: new mongoose.Types.ObjectId().toString(), // Generate a new ObjectId
-      productId,
-      quantity,
-      status,
-      email,
-      date: new Date(),
-      time: new Date().toLocaleTimeString(),
-    });
-    await transaction.save();
-    res.status(201).json({ message: 'Transaction added successfully' });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Failed to add transaction' });
-  }
-};
+// exports.addTransaction = async (req, res) => {
+//   try {
+//     const { productId, quantity, status, email } = req.body;
+//     const transaction = new Transaction({
+//       _id: new mongoose.Types.ObjectId().toString(), // Generate a new ObjectId
+//       productId,
+//       quantity,
+//       status,
+//       email,
+//       date: new Date(),
+//       time: new Date().toLocaleTimeString(),
+//     });
+//     await transaction.save();
+//     res.status(201).json({ message: 'Transaction added successfully' });
+//   } catch (err) {
+//     console.error(err);
+//     res.status(500).json({ error: 'Failed to add transaction' });
+//   }
+// };
+
 
 // Dummy: Get all transactions by user
 exports.getTransactionsByUser = async (req, res) => {

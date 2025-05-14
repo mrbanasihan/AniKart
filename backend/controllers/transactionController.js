@@ -1,0 +1,140 @@
+import Product from '../models/Product.js';
+import User from '../models/User.js';
+import Transaction from '../models/Transaction.js';
+
+// Add new transaction 
+exports.addTransaction = async (req, res) => {
+    try {
+        const { products, status, date, time, userId, email } = req.body;
+
+        if (!userId) {
+            return res.status(400).json({ success: false, message: 'User ID is required' });
+        }
+
+        const newTransaction = new Transaction({
+            _id: new mongoose.Types.ObjectId().toString(),
+            products: products.map(product => ({
+                productId: product.productId,
+                quantity: product.quantity
+            })),
+            status,
+            date,
+            time,
+            userId,
+            email
+        });
+
+        const result = await newTransaction.save();
+
+        if (result._id) {
+            await User.updateOne({ _id: userId }, { $push: { transactions: result._id } });
+
+            for (const product of products) {
+                await Product.updateOne(
+                    { _id: product.productId },
+                    { $inc: { quantity: -product.quantity } }
+                );
+            }
+
+            return res.status(201).json({ success: true, message: 'Transaction added successfully' });
+        } else {
+            return res.status(500).json({ success: false, message: 'Failed to save transaction' });
+        }
+    } catch (err) {
+        console.error('Error adding transaction:', err);
+        return res.status(500).json({ success: false, error: err.message });
+    }
+};
+
+// Cancel Order 
+exports.cancelOrder = async (req, res) => {
+    try {
+        const { orderId } = req.params;
+
+        // Find the cancelled transaction
+        const cancelledTransaction = await Transaction.findById(orderId);
+
+        if (!cancelledTransaction) {
+            return res.status(404).send({ success: false, message: 'Order not found' });
+        }
+
+        // Increment product quantities for all products in the cancelled transaction
+        for (const product of cancelledTransaction.products) {
+            await Product.findByIdAndUpdate(
+                product.productId,
+                { $inc: { quantity: product.quantity } } // Increment product quantity
+            );
+        }
+
+        // Delete the cancelled order
+        const deletedOrder = await Transaction.findByIdAndDelete(orderId);
+
+        if (!deletedOrder) {
+            return res.status(404).send({ success: false, message: 'Order not found' });
+        }
+
+        res.status(200).send({ success: true });
+    } catch (error) {
+        console.error('Error cancelling order:', error);
+        res.status(500).send({ success: false, error: error.message });
+    }
+};
+
+// Update transaction status
+exports.updateTransactionStatus = async (req, res) => {
+    try {
+        const { transactionId, status } = req.body;
+
+        if (status !== 1) {
+            return res.status(400).json({ success: false, message: 'Invalid status value' });
+        }
+
+        const updatedTransaction = await Transaction.findByIdAndUpdate(
+            transactionId,
+            { status },
+            { new: true }
+        );
+
+        if (!updatedTransaction) {
+            return res.status(404).json({ success: false, message: 'Transaction not found' });
+        }
+
+        return res.status(200).json({ success: true, transaction: updatedTransaction });
+    } catch (err) {
+        console.error('Error updating transaction status:', err);
+        return res.status(500).json({ success: false, error: err.message });
+    }
+};
+
+// Cancel transaction
+exports.cancelTransaction = async (req, res) => {
+    try {
+        const { transactionId } = req.body;
+
+        const cancelledTransaction = await Transaction.findById(transactionId);
+
+        if (!cancelledTransaction) {
+            return res.status(404).json({ success: false, message: 'Transaction not found' });
+        }
+
+        // Increment product quantities for all products in the cancelled transaction
+        for (const product of cancelledTransaction.products) {
+            await Product.findByIdAndUpdate(
+                product.productId,
+                { $inc: { productQuantity: product.quantity } }
+            );
+        }
+
+        // Update transaction status to cancelled (status = 2)
+        const updatedTransaction = await Transaction.findByIdAndUpdate(
+            transactionId,
+            { status: 2 },
+            { new: true }
+        );
+
+        return res.status(200).json({ success: true, transaction: updatedTransaction });
+    } catch (err) {
+        console.error('Error cancelling transaction:', err);
+        return res.status(500).json({ success: false, error: err.message });
+    }
+};
