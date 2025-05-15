@@ -5,7 +5,7 @@ const CustomerNavBar = () => {
                 <h1 className="text-2xl font-bold">Farm to Table</h1>
                 <nav className="flex space-x-4 justify-center">
                     <a href="/shop" className="text-green-500 hover:underline">Shop</a>
-                    <a href="/orders" className="text-green-500 hover:underline">Orders</a>
+                    <a href="/my-orders" className="text-green-500 hover:underline">Orders</a>
                     <a href="/accounts" className="text-green-500 hover:underline">Accounts</a>
                 </nav>
                 <div >

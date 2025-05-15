@@ -1,22 +1,20 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { ProductCard } from "./components/ProductCard";
 import CustomerNavBar from './components/CustomerNavBar';
 
 // Define the Product interface to type the product data
 interface Product {
   _id: string;
-  productName: string;
-  productDescription: string;
-  productPrice: number;
-  productQuantity: number;
-  productType: number;
-  productImage: string;
+  name: string;
+  description: string;
+  price: number;
+  quantity: number;
+  type: number;
+  image: string;
 }
 
 // Define the Shop component
 const Shop = () => {
-  const navigate = useNavigate(); // Hook to programmatically navigate
   const [products, setProducts] = useState<Product[]>([]);
   const [error, setError] = useState<string | null>(null); // Track errors
 
