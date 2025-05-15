@@ -82,7 +82,7 @@ const AddProductButton = () => {
             </div>
 
             {isModalOpen && (
-                <div className="fixed inset-0 flex items-center justify-center z-30 pointer-events-none">
+                <div className="fixed inset-0 backdrop-blur-xs bg-transparent flex items-center justify-center z-30">
                     <div className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md relative pointer-events-auto">
                         <h2 className="text-xl font-bold mb-4 text-[#094D48]">Add New Product</h2>
                         {error && <p className="text-red-500 text-sm mb-2">{error}</p>}

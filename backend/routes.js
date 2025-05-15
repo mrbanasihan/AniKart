@@ -17,7 +17,6 @@ module.exports = (app) => {
 
   app.post('/signup', controller.signup);
   app.post('/login', controller.login);
-
   
 
   // Product Routes
@@ -34,6 +33,7 @@ module.exports = (app) => {
   app.get('/find-all', controller.findAll);
   app.get('/customers', controller.getAllCustomers);
   app.delete('/delete/:id', controller.deleteUser);
+  app.post('/add-admin', controller.addAdmin);
 
   app.get('/list-cartItems', controller.getCartItems);
   app.post('/add-item', controller.addItemToCart);
