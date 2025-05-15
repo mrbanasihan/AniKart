@@ -15,7 +15,7 @@ const AdminNavBar = () => {
     return (
         <nav className="fixed w-full z-20 top-0 start-0">
             <div className="flex items-center justify-between px-6 py-5 bg-gradient-to-r from-[#85C559] to-[#4B985C]">
-                <h1 className="text-xl font-semibold" style={{ color: '#094D48' }}>Farm to Table</h1>
+                <h1 className="text-xl font-semibold" style={{ color: '#094D48' }}>Anikart</h1>
 
                 <div className="flex gap-6">
                     <a href="/products" className={getLinkClass("/products")}>Products</a>

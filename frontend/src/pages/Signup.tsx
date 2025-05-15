@@ -1,7 +1,6 @@
 import { useState, ChangeEvent, FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-// This interface defines the structure of the form data
 interface FormData {
   firstName: string;
   middleName?: string;
@@ -10,12 +9,8 @@ interface FormData {
   password: string;
 }
 
-// The Signup component handles user registration
 const Signup = () => {
-  const navigate = useNavigate(); // Hook to programmatically navigate between routes
-
-  // State to manage form data
-  // The useState hook initializes the form state with empty strings
+  const navigate = useNavigate();
   const [form, setForm] = useState<FormData>({
     firstName: '',
     middleName: '',
@@ -24,108 +19,106 @@ const Signup = () => {
     password: '',
   });
 
-  // This function handles changes in the input fields
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  // This function handles form submission
   const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault(); // Prevent the default form submission behavior
-
-    try { 
-      // Send a POST request to the server with the form data
+    e.preventDefault();
+    try {
       const res = await fetch('http://localhost:5000/signup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       });
 
-      const data = await res.json(); // Parse the JSON response
-
-      if (res.ok) { // If the response is successful, navigate to the shop page
-        navigate('/shop'); 
-      } else { // If there is an error, alert the user
+      const data = await res.json();
+      if (res.ok) {
+        navigate('/shop');
+      } else {
         alert(data.error || 'Error during sign up');
       }
     } catch (error) {
       alert('Error during sign up');
     }
-
-    
   };
 
-  return ( // Render the signup form
-    <div className="flex justify-center items-center min-h-screen ">
-      <form
-        onSubmit={handleSubmit}
-        className="bg-white p-8 rounded-lg shadow-md w-full max-w-md"
-      >
-        <h2 className="text-2xl font-bold mb-6 text-center">Create an Account</h2>
-        <div className="mb-4">
-          <input
-            name="firstName"
-            placeholder="First Name"
-            onChange={handleChange}
-            required
-            className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-        <div className="mb-4">
-          <input
-            name="middleName"
-            placeholder="Middle Name (optional)"
-            onChange={handleChange}
-            className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-        <div className="mb-4">
-          <input
-            name="lastName"
-            placeholder="Last Name"
-            onChange={handleChange}
-            required
-            className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-        <div className="mb-4">
-          <input
-            name="email"
-            placeholder="Email Address"
-            onChange={handleChange}
-            required
-            className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-        <div className="mb-6">
-          <input
-            type="password"
-            name="password"
-            placeholder="Password"
-            onChange={handleChange}
-            required
-            className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-        <button
-          type="submit"
-          className="w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600 transition"
-        >
-          Sign Up
-        </button>
-        <p className="text-center mt-4">
-          Already have an account?{' '}
-          <button
-            type="button"
-            onClick={() => navigate('/signin')}
-            className="text-blue-500"
-          >
-            Sign In
-          </button>
-        </p>
-      </form>
-    </div>
-  );
-};
+return (
+  <div className="min-h-screen flex flex-col bg-gray-50">
+    {/* Header */}
+    <header className="w-full bg-green-600 text-white py-4 px-6 shadow-md">
+      <div className="max-w-7xl mx-auto flex items-center space-x-3">
+        <img src="/logo.png" alt="AniKart Logo" className="w-10 h-10 rounded-full" />
+        <h1 className="text-2xl font-extrabold tracking-wide">AniKart</h1>
+      </div>
+    </header>
 
-export default Signup; // Export the Signup component for use in other parts of the application
+    {/* Body */}
+    <div className="flex flex-col lg:flex-row flex-1">
+      {/* Left Side */}
+      <div className="flex flex-col justify-center items-center bg-white w-full lg:w-1/2 p-10">
+        <h1 className="text-3xl font-semibold text-green-700 mb-6 text-center leading-snug max-w-md">
+          Fresh from our farmers, delivered directly to your door.
+        </h1>
+        <img
+          src="/farmer.png"
+          alt="Farmer"
+          className="w-full max-w-md rounded-xl shadow-lg"
+          loading="lazy"
+        />
+      </div>
+
+      {/* Right Side (Signup Form) */}
+      <div className="flex justify-center items-center w-full lg:w-1/2 bg-gray-100 p-8">
+        <form
+          onSubmit={handleSubmit}
+          className="w-full max-w-md bg-white p-8 rounded-2xl shadow-lg"
+        >
+          <h2 className="text-3xl font-bold mb-4 text-gray-800">Create an account</h2>
+          <p className="mb-8 text-sm text-gray-600">
+            Already have an account?{' '}
+            <span
+              className="text-green-600 font-semibold hover:underline cursor-pointer"
+              onClick={() => navigate('/signin')}
+            >
+              Log in
+            </span>
+          </p>
+
+          {/* Inputs */}
+          {[
+            { label: "First Name", name: "firstName", required: true },
+            { label: "Middle Name", name: "middleName", required: false },
+            { label: "Last Name", name: "lastName", required: true },
+            { label: "Email Address", name: "email", required: true, type: "email" },
+            { label: "Password", name: "password", required: true, type: "password" },
+          ].map(({ label, name, required, type = "text" }) => (
+            <div className="mb-6 text-left" key={name}>
+              <label className="block mb-2 text-sm font-medium text-gray-700">
+                {label}
+              </label>
+              <input
+                type={type}
+                name={name}
+                placeholder={`Enter ${label}`}
+                onChange={handleChange}
+                required={required}
+                className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition"
+              />
+            </div>
+          ))}
+
+          <button
+            type="submit"
+            className="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 shadow-md hover:shadow-lg transition duration-300"
+          >
+            Sign Up
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+);
+
+}
+export default Signup;

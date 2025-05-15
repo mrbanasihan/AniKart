@@ -1,6 +1,5 @@
 import React from 'react';
 
-// This interface defines the structure of a product object
 interface Product {
     _id: string;
     name: string;
@@ -11,26 +10,18 @@ interface Product {
     image: string;
 }
 
-// This interface defines the props that the ProductCard component will receive
 interface ProductCardProps {
     product: Product;
+    onAddToCart: (product: Product) => void;
 }
 
-// The ProductCard component displays product information
-export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
-    const {
-        name,
-        description,
-        price,
-        quantity,
-        type,
-        image
-    } = product;
+export const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
+    const { name, description, price, quantity, type, image } = product;
 
     const productType = getProductType(type);
 
     function getProductType(type: number): string {
-        switch(type) {
+        switch (type) {
             case 1:
                 return 'Crop';
             case 2:
@@ -40,20 +31,24 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         }
     }
 
-    return ( 
-        <div className="max-w-sm rounded overflow-hidden shadow-lg border border-gray-200 p-4 rounded-xl">
-            <img className="w-full h-48 object-cover rounded" src={image} alt={name} />
-            <div className="mt-4">
-                <h3 className="text-lg font-semibold text-gray-800">{name}</h3>
-                <p className="text-gray-600 text-sm mt-1">₱{price}</p>
-                <p className="text-gray-500 text-sm mt-2">Description: {description}</p>
-                <p className="text-gray-500 text-sm mt-2">Type: {productType}</p> 
-                {quantity > 0 ? (
-                    <p className="text-green-600 text-sm mt-2">Available Quantity: {quantity}</p>
-                ) : (
-                    <p className="text-red-600 text-sm mt-2">Out of Stock</p>
-                )}
-            </div>
+    return (
+        <div className="border rounded-xl shadow-md p-4 flex flex-col bg-white hover:shadow-lg transition">
+            <img
+                src={image}
+                alt={name}
+                className="h-48 w-full object-cover rounded"
+            />
+            <h3 className="mt-3 text-lg font-semibold text-gray-800">{name}</h3>
+            <p className="text-gray-600 text-sm flex-grow">{description}</p>
+            <p className="text-sm text-gray-500 mt-1">Type: {productType}</p>
+            <p className="text-sm text-gray-500 mt-1">Available: {quantity}</p>
+            <p className="mt-2 text-green-700 font-bold text-md">₱{price.toFixed(2)}</p>
+            <button
+                onClick={() => onAddToCart(product)}
+                className="mt-4 bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition"
+            >
+                Add to Cart
+            </button>
         </div>
     );
 };
