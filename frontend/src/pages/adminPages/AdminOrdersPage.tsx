@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { OrderCard } from "./components/TransactionCard";
-import AdminNavBar from "./components/AdminNavBar";
+import AdminNavBar from "../components/AdminNavBar";
+import { OrderCard } from "../components/TransactionCard";
 
 // Define the Order interface to type the order data
 interface Order {

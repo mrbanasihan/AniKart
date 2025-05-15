@@ -8,9 +8,9 @@ import Signup from './pages/Signup.tsx';
 import './index.css'
 import Shop from './pages/Shop.tsx';
 import Order from './pages/Orders.tsx';
-import AccountManagement from './pages/AccountManagement.tsx';
-import ProductsPage from './pages/ProductsPage.tsx';
-import AdminOrdersPage from './pages/AdminOrdersPage.tsx';
+import AccountManagement from './pages/adminPages/AccountManagement.tsx';
+import ProductsPage from './pages/adminPages/ProductsPage.tsx';
+import AdminOrdersPage from './pages/adminPages/AdminOrdersPage.tsx';
 
 // Import necessary modules and components from React and React Router DOM
 const router = createBrowserRouter([

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import AdminNavBar from './components/AdminNavBar';
-import AddProductButton from './components/AddProductButton';
-import { AdminProductCard } from './components/AdminProducts';
+import AdminNavBar from '../components/AdminNavBar';
+import AddProductButton from '../components/AddProductButton';
+import { AdminProductCard } from '../components/AdminProducts';
+
 
 // Define the Product interface to type the product data
 interface Product {
