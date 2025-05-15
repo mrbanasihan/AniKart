@@ -45,13 +45,12 @@ const ProductsPage = () => {
     <>
       <AdminNavBar/> {/* Navigation bar component */}
       <AddProductButton/>
-      <div className="flex flex-col items-center justify-start min-h-screen pt-18"> {/* Main container with flexbox layout */}
-        <h2 className="text-2xl font-bold mb-4">Product List</h2> {/* Title of the page */}
+      <div className="flex flex-col items-center justify-start min-h-screen pt-24"> {/* Main container with flexbox layout */}
         {error && <p className="text-red-500">{error}</p>} {/* Display error message if any */}
         {products.length === 0 ? (
           <p className="text-gray-500">No products found.</p> // If no products, display message
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"> 
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"> 
             {products.map(product => ( // Map through products and render ProductCard for each product
               <AdminProductCard
                 product={product}
