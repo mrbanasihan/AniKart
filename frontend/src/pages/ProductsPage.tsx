@@ -46,7 +46,7 @@ const ProductsPage = () => {
       <AdminNavBar/> {/* Navigation bar component */}
       <AddProductButton/>
       <div className="flex flex-col items-center justify-start min-h-screen pt-24"> {/* Main container with flexbox layout */}
-        {error && <p className="text-red-500">{error}</p>} {/* Display error message if any */}
+        {error && <p className="text-red-500 pt-24">{error}</p>} {/* Display error message if any */}
         {products.length === 0 ? (
           <p className="text-gray-500">No products found.</p> // If no products, display message
         ) : (
