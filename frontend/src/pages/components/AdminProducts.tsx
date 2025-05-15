@@ -96,12 +96,18 @@ export const AdminProductCard: React.FC<ProductCardProps> = ({ product }) => {
             <div className="max-w-sm rounded overflow-hidden shadow-lg border border-gray-200 p-4 rounded-xl">
                 <img className="w-full h-48 object-cover rounded" src={image} alt={name} />
                 <div className="mt-4">
-                    <h3 className="text-lg font-semibold text-gray-800">{name}</h3>
-                    <p className="text-gray-600 text-sm mt-1">₱{price}</p>
-                    <p className="text-gray-500 text-sm mt-2">Description: {description}</p>
-                    <p className="text-gray-500 text-sm mt-2">Type: {productType}</p> 
+                    <div className="p-4">
+                        <div className="flex justify-between items-start">
+                            <h3 className="text-lg font-semibold text-gray-800 truncate">{product.name}</h3>
+                            <span className="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">
+                                {productType}
+                            </span>
+                        </div>
+                    </div>
+                    <p className="text-gray-700 text-xl mt-1">₱{price}</p>
+                    <p className="text-gray-500 text-sm mt-2">{description}</p>
                     {quantity > 0 ? (
-                        <p className="text-green-600 text-sm mt-2">Available Quantity: {quantity}</p>
+                        <p className="text-green-600 text-sm mt-2">{quantity} in stock</p>
                     ) : (
                         <p className="text-red-600 text-sm mt-2">Out of Stock</p>
                     )}
