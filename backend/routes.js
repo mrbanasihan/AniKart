@@ -18,7 +18,7 @@ module.exports = (app) => {
   app.post('/signup', controller.signup);
   app.post('/login', controller.login);
 
-  app.get('/find-all', controller.findAll);
+  
 
   // Product Routes
   app.get('/products', controller.getAllProducts); // Get all products
@@ -31,7 +31,9 @@ module.exports = (app) => {
 
 
   // Add the route to get all customers
+  app.get('/find-all', controller.findAll);
   app.get('/customers', controller.getAllCustomers);
+  app.delete('/delete/:id', controller.deleteUser);
 
   app.get('/list-cartItems', controller.getCartItems);
   app.post('/add-item', controller.addItemToCart);

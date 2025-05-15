@@ -70,7 +70,7 @@ exports.login = async (req, res) => {
 exports.findAll = async (req, res) => {
   try {
     const users = await User.find();
-    res.json(users); // BAKIT JSON?
+    res.json(users); 
   } catch (err) {
     res.status(500).json({ error: 'Failed to retrieve users' });
   }
@@ -119,6 +119,23 @@ exports.getAllCustomers = async (req, res) => {
     res.status(500).json({ error: 'Failed to fetch customers' });
   }
 };
+
+exports.deleteUser =async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const deleted = await User.findByIdAndDelete(id);
+
+    if (!deleted) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    res.status(200).json({ message: 'User deleted successfully' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to delete user' });
+  }
+}
 
 /// PRODUCT MANAGEMENT ///
 // Get all products

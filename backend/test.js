@@ -46,24 +46,34 @@ async function addProduct() {
 }
 
 async function editProduct() {
-    const id = "681ba5a3454e8527642474ac";
+    const id = "6825a0bfd5d1a6d9b99d756e";
     const product = {
         name: "Steak",
         description: "ribeye",
         type: 1,
-        price: 2000,
+        price: 3000,
         quantity: 9
     }
-    const res = await needle('put', `${baseUrl}/products${id}`, product, { json: true });
+    const res = await needle('put', `${baseUrl}/products/${id}`, product, { json: true });
     console.log('Update product:', res.body);
 }
 
 async function deleteProduct() {
     const product = {
-        id: "681ba5a3454e8527642474ac"
+        id: "6825a0bfd5d1a6d9b99d756e"
     }
     const res = await needle('delete', `${baseUrl}/products/${product.id}`, { json: true });
     console.log('Delete product:', res.body);
+}
+
+async function getAllUsers() {
+    const res = await needle('get', `${baseUrl}/find-all`, { json: true });
+    console.log('Users:', res.body);
+}
+
+async function getAllCustomers() {
+    const res = await needle('get', `${baseUrl}/customers`, { json: true });
+    console.log('Customers:', res.body);
 }
 
 async function run() {
@@ -71,7 +81,8 @@ async function run() {
     await login();
     await getProducts();
     await addProduct();
-    await addProduct();
     await editProduct();
     await deleteProduct();
+    await getAllUsers();
+    await getAllCustomers();
 }
