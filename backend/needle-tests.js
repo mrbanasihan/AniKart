@@ -25,7 +25,7 @@ needle.post(
       // Add item to cart test
       const addItemData = {
         userId: userId,               // Use the userId from the login response
-        productId: '665a2029213e4e0c6a7d9a11', // Replace with an actual product ID from the database
+        productId: '68254a03660bc3d82d6028bc', // Replace with an actual product ID from the database
         quantity: 2                   // Set the quantity to be added
       };
 
@@ -59,7 +59,7 @@ needle.post(
             // DELETE AN ITEM FROM THE CART
             const deleteItemData = {
               userId: userId,
-              productId: '665a2029213e4e0c6a7d9a11', // Same productId used earlier
+              productId: '68254a03660bc3d82d6028bc', // Same productId used earlier
             };
 
             needle.post(

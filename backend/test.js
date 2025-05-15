@@ -86,3 +86,6 @@ async function run() {
     await getAllUsers();
     await getAllCustomers();
 }
+
+
+run();
