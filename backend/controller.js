@@ -134,16 +134,16 @@ exports.getAllProducts = async (req, res) => {
 // Add a product
 exports.addProduct = async (req, res) => {
   try {
-    const { name, description, type, price, quantity } = req.body;
+    const { name, description, type, price, quantity, image } = req.body;
+
+    if (!name || price == null || quantity == null || type == null) {
+      return res.status(400).json({ error: 'Missing required fields' });
+    }
 
     const existingProduct = await Product.findOne({ name });
 
     if (existingProduct) {
-      const newQuantity = existingProduct.quantity + quantity
-      await Product.updateOne({name}, {
-      $set: {quantity: newQuantity} 
-      })
-      res.status(200).json({ message: 'Product quantity updated successfully instead of adding a new one' });
+      res.status(500).json({ error: 'Product already exists.' });
     } else {
       const product = new Product({
         _id: new mongoose.Types.ObjectId().toString(), // Generate a new ObjectId
@@ -152,6 +152,7 @@ exports.addProduct = async (req, res) => {
         type,
         price,
         quantity,
+        image
       });
       await product.save();
       res.status(201).json({ message: 'Product added successfully' });
@@ -165,8 +166,9 @@ exports.addProduct = async (req, res) => {
 // Update a product
 exports.updateProduct = async (req, res) => {
   try {
-    const { id, name, description, type, price, quantity } = req.body;
-    const product = await Product.findById(id);
+    const { id } = req.params;
+    const { name, description, type, price, quantity } = req.body;
+    const product = await Product.findById({_id: id});
     if (!product) {
       return res.status(404).json({ error: 'Product not found' });
     } 
@@ -187,7 +189,7 @@ exports.updateProduct = async (req, res) => {
 // Delete a product
 exports.deleteProduct = async (req, res) => {
   try {
-    const { id } = req.body;
+    const { id } = req.params;
     const product = await Product.deleteOne({ _id: id });
 
     if (product.deletedCount === 0) {

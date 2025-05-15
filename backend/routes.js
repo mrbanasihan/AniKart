@@ -1,42 +1,43 @@
-// uses the routes
-
 const controller = require('./controller');
+const express = require('express'); 
 
 module.exports = (app) => {
-  
+
   // CORS headers
   app.use((req, res, next) => {
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Credentials', 'true');
     res.setHeader('Access-Control-Allow-Methods', 'GET,HEAD,OPTIONS,POST,PUT,DELETE');
     res.setHeader('Access-Control-Allow-Headers', 'Origin,Accept, X-Requested-With, Content-Type, Access-Control-Request-Method, Access-Control-Request-Headers');
+    express.json(); 
     next();
   });
 
-  // Routes
+  // Auth Routes
+
   app.post('/signup', controller.signup);
   app.post('/login', controller.login);
+
   app.get('/find-all', controller.findAll);
 
-  // Add the route to get all products
-  app.get('/products', controller.getAllProducts);
-  
-  // Add the route to get all transactions
+  // Product Routes
+  app.get('/products', controller.getAllProducts); // Get all products
+  app.post('/products', controller.addProduct); // Add a product
+  app.put('/products/:id', controller.updateProduct); // Update a product
+  app.delete('/products/:id', controller.deleteProduct); // Delete a product
+
+  // Admin Order Fulfillment Routes
   app.get('/transactions', controller.getAllTransactions);
+
 
   // Add the route to get all customers
   app.get('/customers', controller.getAllCustomers);
 
-  // Route to add product
-  app.post('/add-product', controller.addProduct);
-
-  // Routes for Cart Management
-  app.get('/get-cart-items', controller.getCartItems); // app.get('/list-cartItems', controller.getCartItems);
+  app.get('/list-cartItems', controller.getCartItems);
   app.post('/add-item', controller.addItemToCart);
-  app.post('/delete-item', controller.deleteItemFromCart); // app.delete('/delete-item', controller.deleteItemFromCart);
+  app.delete('/delete-item', controller.deleteItemFromCart);
   app.get('/countall-items', controller.countItemsInCart);
   app.get('/total-price', controller.getTotalPrice);
+
   
-
 };
-

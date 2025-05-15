@@ -38,22 +38,23 @@ async function addProduct() {
         description: 'Beef',
         type: 2,
         price: 1189,
-        quantity: 7
+        quantity: 7,
+        image: 'https://thesageapron.com/wp-content/uploads/2022/07/Grilled-Ribeye-7.jpg'
     };
     const res = await needle('post', `${baseUrl}/products`, product, { json: true });
     console.log('Add product:', res.body);
 }
 
 async function editProduct() {
+    const id = "681ba5a3454e8527642474ac";
     const product = {
-        id: "681ba5a3454e8527642474ac",
         name: "Steak",
         description: "ribeye",
         type: 1,
         price: 2000,
         quantity: 9
     }
-    const res = await needle('put', `${baseUrl}/products`, product, { json: true });
+    const res = await needle('put', `${baseUrl}/products${id}`, product, { json: true });
     console.log('Update product:', res.body);
 }
 
@@ -61,7 +62,7 @@ async function deleteProduct() {
     const product = {
         id: "681ba5a3454e8527642474ac"
     }
-    const res = await needle('delete', `${baseUrl}/products`, product, { json: true });
+    const res = await needle('delete', `${baseUrl}/products/${product.id}`, { json: true });
     console.log('Delete product:', res.body);
 }
 
