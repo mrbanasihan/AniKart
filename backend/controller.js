@@ -13,9 +13,9 @@ const SECRET_KEY = 'secretkey'
 // Signup controller
 exports.signup = async (req, res) => {
   try {
-    const { firstName, middleName, lastName, email, password , userType } = req.body;
+    const { firstName, middleName, lastName, email, password, userType } = req.body;
     const hashedPassword = await bcrypt.hash(password, 10); // Hash the password
-    
+
     // Check if user already exists
     const existingUser = await User.findOne({ email });
     if (existingUser) {
@@ -28,12 +28,16 @@ exports.signup = async (req, res) => {
       middleName,
       lastName,
       email,
-      password: hashedPassword, 
+      password: hashedPassword,
       userType: userType || 'customer', // Default to 'customer' if not provided
     });
 
     await newUser.save();
-    res.status(201).json({ message: 'User registered successfully' });
+    res.status(201).json({
+      message: 'User registered successfully',
+      userId: newUser._id,
+      email: newUser.email,
+    });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Signup failed' });
@@ -57,9 +61,13 @@ exports.login = async (req, res) => {
       return res.status(400).json({ error: 'Invalid password' });
     }
 
-    const token = jwt.sign({ userId: user._id }, SECRET_KEY, {expiresIn: '1hr'}); 
+    const token = jwt.sign({ userId: user._id }, SECRET_KEY, { expiresIn: '1hr' });
 
-    res.status(200).json({ message: 'Login successful', userId: user._id, userType: user.userType });
+    res.status(200).json({
+      message: 'Login successful', userId: user._id,
+      email: user.email,
+      userType: user.userType
+    });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Login failed' });
@@ -70,7 +78,7 @@ exports.login = async (req, res) => {
 exports.findAll = async (req, res) => {
   try {
     const users = await User.find();
-    res.json(users); 
+    res.json(users);
   } catch (err) {
     res.status(500).json({ error: 'Failed to retrieve users' });
   }
@@ -122,9 +130,9 @@ exports.getAllCustomers = async (req, res) => {
 
 exports.addAdmin = async (req, res) => {
   try {
-    const { firstName, middleName, lastName, email, password} = req.body;
+    const { firstName, middleName, lastName, email, password } = req.body;
     const hashedPassword = await bcrypt.hash(password, 10); // Hash the password
-    
+
     // Check if user already exists
     const existingUser = await User.findOne({ email });
     if (existingUser) {
@@ -137,7 +145,7 @@ exports.addAdmin = async (req, res) => {
       middleName,
       lastName,
       email,
-      password: hashedPassword, 
+      password: hashedPassword,
       userType: "admin", // Default to 'customer' if not provided
     });
 
@@ -149,7 +157,7 @@ exports.addAdmin = async (req, res) => {
   }
 };
 
-exports.deleteUser =async (req, res) => {
+exports.deleteUser = async (req, res) => {
   try {
     const { id } = req.params;
 
@@ -214,10 +222,10 @@ exports.updateProduct = async (req, res) => {
   try {
     const { id } = req.params;
     const { name, description, type, price, quantity } = req.body;
-    const product = await Product.findById({_id: id});
+    const product = await Product.findById({ _id: id });
     if (!product) {
       return res.status(404).json({ error: 'Product not found' });
-    } 
+    }
     product.name = name;
     product.description = description;
     product.type = type;
@@ -245,7 +253,7 @@ exports.deleteProduct = async (req, res) => {
     res.status(200).json({ message: 'Product deleted successfully' });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Failed to delete product'});
+    res.status(500).json({ error: 'Failed to delete product' });
   }
 }
 
@@ -386,14 +394,35 @@ exports.getAllTransactions = async (req, res) => {
 };
 
 /// Sales Report ///
+exports.filterSales = async (req, res) => {
+  try {
+    const now = new Date();
+    let date;
 
+    const period = req.body.period;
+
+    switch (period) {
+      case 'weekly':
+        date = new Date(now.setDate(now.getDate() - 7));
+        break;
+      case 'monthly':
+        date = new Date(now.getFullYear(), now.getMonth(), 1);
+        break;
+      case 'annual':
+        date = new Date(now.getFullYear(), 0, 1);
+        break;
+    }
 exports.salesSummary = async (req, res) => {
   try {
     const transactions = await Transaction.find().populate('products.productId'); // populate inside products array
 
     const salesSummary = {};
     let totalIncome = 0;
-
+    if (period == 'weekly' || period == 'monthly' || period == 'annual') {
+      transactions = await Transaction.find({ date: { $gte: date } }).populate('productId');
+    } else {
+      transactions = await Transaction.find().populate('productId');
+    }
     transactions.forEach(transaction => {
       transaction.products.forEach(item => {
         const product = item.productId; // populated product document
