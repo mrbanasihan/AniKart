@@ -1,3 +1,4 @@
+// Error Page
 export default function ErrorPage() {
     return( // This component is displayed when an error occurs or a page is not found
         <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 text-gray-800">
