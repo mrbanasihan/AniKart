@@ -55,5 +55,10 @@ module.exports = (app) => {
   app.get('/countall-items', controller.countItemsInCart);
   app.get('/total-price', controller.getTotalPrice);
 
-
+  // Sales Report
+  app.get('/sales', controller.salesSummary);
+  app.get('/best-selling', controller.getBestSelling);
+  app.get('/sales/weekly', controller.getWeeklySales);
+  app.get('/sales/monthly', controller.getMonthlySales);
+  app.get('/sales/annual', controller.getAnnualSales);
 };

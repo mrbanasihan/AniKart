@@ -12,6 +12,8 @@ import AccountManagement from './pages/adminPages/AccountManagement.tsx';
 import ProductsPage from './pages/adminPages/ProductsPage.tsx';
 import AdminOrdersPage from './pages/adminPages/AdminOrdersPage.tsx';
 import CheckoutPage from './pages/Checkout.tsx';
+import SalesPage from './pages/adminPages/SalesPage.tsx';
+
 
 // Import necessary modules and components from React and React Router DOM
 const router = createBrowserRouter([
@@ -24,6 +26,7 @@ const router = createBrowserRouter([
   { path: '/products', element: <ProductsPage />},
   { path: '/orders', element: <AdminOrdersPage />},
   { path: '/checkout', element: <CheckoutPage />},
+  { path: '/sales', element: <SalesPage />},
 ]);
 
 // This is the entry point of the application
