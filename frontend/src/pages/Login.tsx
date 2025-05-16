@@ -27,6 +27,17 @@ const Login = () => {
       if (!res.ok) {
         throw new Error(data.error || 'Login failed');
       }
+
+
+      if (data.userId && data.email) {
+        localStorage.setItem('user', data.userId);
+        localStorage.setItem('email', data.email);
+        console.log('Login: Stored userId and email:', {
+          userId: data.userId,
+          email: data.email,
+        });
+      }
+      
       navigate('/shop');
     } catch (error: any) {
       alert('Error logging in: ' + error.message);

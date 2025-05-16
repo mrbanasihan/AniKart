@@ -1,6 +1,7 @@
-import Product from '../models/Product.js';
-import User from '../models/User.js';
-import Transaction from '../models/Transaction.js';
+const Product = require('../models/Product');
+const User = require('../models/User');
+const Transaction = require('../models/Transaction');
+const mongoose = require('mongoose');
 
 // Add new transaction 
 exports.addTransaction = async (req, res) => {

@@ -1,5 +1,13 @@
 const controller = require('./controller');
-const express = require('express'); 
+const express = require('express');
+const {
+  addTransaction,
+  updateTransactionStatus,
+  cancelTransaction,
+  cancelOrder,
+} = require('./controllers/transactionController');
+
+
 
 module.exports = (app) => {
 
@@ -9,7 +17,7 @@ module.exports = (app) => {
     res.setHeader('Access-Control-Allow-Credentials', 'true');
     res.setHeader('Access-Control-Allow-Methods', 'GET,HEAD,OPTIONS,POST,PUT,DELETE');
     res.setHeader('Access-Control-Allow-Headers', 'Origin,Accept, X-Requested-With, Content-Type, Access-Control-Request-Method, Access-Control-Request-Headers');
-    express.json(); 
+    express.json();
     next();
   });
 
@@ -17,13 +25,19 @@ module.exports = (app) => {
 
   app.post('/signup', controller.signup);
   app.post('/login', controller.login);
-  
+
 
   // Product Routes
   app.get('/products', controller.getAllProducts); // Get all products
   app.post('/products', controller.addProduct); // Add a product
   app.put('/products/:id', controller.updateProduct); // Update a product
   app.delete('/products/:id', controller.deleteProduct); // Delete a product
+
+  // Transaction Routes
+  app.post('/transactions', addTransaction);          // Add new transaction
+  app.put('/transactions/status', updateTransactionStatus); // Update transaction status (e.g. to 1)
+  app.post('/transactions/cancel', cancelTransaction); // Cancel transaction (soft cancel, status=2)
+  app.delete('/transactions/:orderId', cancelOrder);
 
   // Admin Order Fulfillment Routes
   app.get('/transactions', controller.getAllTransactions);
@@ -41,5 +55,5 @@ module.exports = (app) => {
   app.get('/countall-items', controller.countItemsInCart);
   app.get('/total-price', controller.getTotalPrice);
 
-  
+
 };

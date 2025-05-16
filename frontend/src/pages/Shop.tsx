@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import CustomerNavBar from './components/CustomerNavBar';
 import { ProductCard } from "./components/ProductCard";
+import { useNavigate } from 'react-router-dom';
 
 interface Product {
   _id: string;
@@ -17,6 +18,8 @@ interface CartItem extends Product {
 }
 
 const Shop = () => {
+  const navigate = useNavigate();
+
   const [products, setProducts] = useState<Product[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -37,23 +40,59 @@ const Shop = () => {
     fetchProducts();
   }, []);
 
+  // Load cart from localStorage
+  useEffect(() => {
+    const storedCart = localStorage.getItem('cart');
+    if (storedCart) {
+      setCart(JSON.parse(storedCart));
+    }
+  }, []);
+
+  const saveCart = (cart: CartItem[]) => {
+    setCart(cart);
+    localStorage.setItem('cart', JSON.stringify(cart));
+
+    console.log("Cart items:", cart.map(item => ({
+      _id: item._id,
+      name: item.name,
+      price: item.price,
+      image: item.image,
+      cartQuantity: item.cartQuantity
+    })));
+  };
+
+
   const addToCart = (product: Product) => {
-    setCart(prevCart => {
-      const existing = prevCart.find(item => item._id === product._id);
-      if (existing) {
-        return prevCart.map(item =>
-          item._id === product._id
+    if (product.quantity < 0) {
+      alert('This product is out of stock.');
+      return;
+    }
+
+    const existingIndex = cart.findIndex((item) => item._id === product._id);
+    let updatedCart: CartItem[];
+
+    if (existingIndex !== -1) {
+      const existingItem = cart[existingIndex];
+      if (existingItem.cartQuantity < product.quantity) {
+        updatedCart = cart.map((item, idx) =>
+          idx === existingIndex
             ? { ...item, cartQuantity: item.cartQuantity + 1 }
             : item
         );
       } else {
-        return [...prevCart, { ...product, cartQuantity: 1 }];
+        updatedCart = [...cart]; // Do nothing if stock is maxed
       }
-    });
+    } else {
+      updatedCart = [...cart, { ...product, cartQuantity: 1 }];
+    }
+
+    saveCart(updatedCart);
   };
 
   const removeFromCart = (id: string) => {
-    setCart(prevCart => prevCart.filter(item => item._id !== id));
+    // setCart(prevCart => prevCart.filter(item => item._id !== id));
+    const updatedCart = cart.filter(item => item._id !== id);
+    saveCart(updatedCart);
   };
 
   const totalPrice = cart.reduce(
@@ -101,7 +140,7 @@ const Shop = () => {
                     <div>
                       <p className="font-semibold">{item.name}</p>
                       <p className="text-sm text-gray-600">
-                        Qty: {item.cartQuantity}
+                        Qty: {item.cartQuantity} / {item.quantity}
                       </p>
                       <p className="text-sm text-gray-600">
                         Total: ₱{(item.price * item.cartQuantity).toFixed(2)}
@@ -120,7 +159,10 @@ const Shop = () => {
                 <p className="font-semibold text-lg text-right">
                   Total: ₱{totalPrice.toFixed(2)}
                 </p>
-                <button className="mt-3 w-full bg-green-600 text-white py-2 rounded hover:bg-green-700 transition">
+                <button
+                  onClick={() => navigate('/checkout')}
+                  className="mt-3 w-full bg-green-600 text-white py-2 rounded hover:bg-green-700 transition"
+                >
                   Checkout
                 </button>
               </div>
