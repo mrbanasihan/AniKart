@@ -47,7 +47,7 @@ exports.addTransaction = async (req, res) => {
     }
 };
 
-// Cancel Order 
+// Cancel Order (hard cancel) --> customer side
 exports.cancelOrder = async (req, res) => {
     try {
         const { orderId } = req.params;
@@ -107,7 +107,7 @@ exports.updateTransactionStatus = async (req, res) => {
     }
 };
 
-// Cancel transaction
+// Cancel transaction (soft cancel) --> admin side
 exports.cancelTransaction = async (req, res) => {
     try {
         const { transactionId } = req.body;
@@ -139,3 +139,24 @@ exports.cancelTransaction = async (req, res) => {
         return res.status(500).json({ success: false, error: err.message });
     }
 };
+
+// get customer orders
+exports.getCustomerOrder = async (req, res) => {
+    try {
+        const { userId } = req.params;
+
+        const pendingOrders = await Transaction.find({ userId, status: 0 }).populate('products.productId');
+        const confirmedOrders = await Transaction.find({ userId, status: 1 }).populate('products.productId');
+        const canceledOrders = await Transaction.find({ userId, status: 2 }).populate('products.productId');
+
+        res.status(200).send({
+            success: true,
+            pendingOrders,
+            confirmedOrders,
+            canceledOrders,
+        });
+    } catch (error) {
+        console.error('Error fetching customer orders: ', error);
+        res.status(500).send({ success: false, error: error.message });
+    }
+}

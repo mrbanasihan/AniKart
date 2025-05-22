@@ -5,6 +5,7 @@ const {
   updateTransactionStatus,
   cancelTransaction,
   cancelOrder,
+  getCustomerOrder,
 } = require('./controllers/transactionController');
 
 
@@ -37,7 +38,9 @@ module.exports = (app) => {
   app.post('/transactions', addTransaction);          // Add new transaction
   app.put('/transactions/status', updateTransactionStatus); // Update transaction status (e.g. to 1)
   app.post('/transactions/cancel', cancelTransaction); // Cancel transaction (soft cancel, status=2)
-  app.delete('/transactions/:orderId', cancelOrder);
+  app.delete('/cancel-order/:orderId', cancelOrder);
+  app.get('/customer-orders/:userId', getCustomerOrder);
+
 
   // Admin Order Fulfillment Routes
   app.get('/transactions', controller.getAllTransactions);
