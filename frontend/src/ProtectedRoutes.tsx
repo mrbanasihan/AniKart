@@ -52,11 +52,6 @@ export const useAuth = () => {
   return context;
 };
 
-export const ProtectedLayout = () => {
-  const { isAuthenticated } = useAuth();
-  return isAuthenticated ? <Outlet /> : <Navigate to="/signin" replace />;
-};
-
 export const AdminProtected = () => {
     const { isAuthenticated, userType } = useAuth();
 
@@ -84,3 +79,14 @@ export const CustomerProtected = () => {
 
     return <Outlet/>;
 }
+
+export const PublicRoute = () => {
+    const { isAuthenticated, userType } = useAuth();
+
+    if (isAuthenticated) {
+        const redirectPath = userType === 'admin' ? '/products' : '/shop';
+        return <Navigate to={redirectPath} replace />;
+    }
+
+    return <Outlet />;
+};

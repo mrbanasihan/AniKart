@@ -35,14 +35,16 @@ const Signup = () => {
       });
 
       const data = await res.json();
-      if (res.ok) {
-        login(data.token, data.userType);
-        navigate('/shop');
-      } else {
-        alert(data.error || 'Error during sign up');
+
+      if (!data.token || !data.userType) {
+        throw new Error('Invalid server response');
       }
-    } catch (error) {
-      alert('Error during sign up');
+
+      login(data.token, data.userType);
+      navigate('/shop', { replace: true });
+
+    } catch (error: any) {
+      alert(error.message + '. Error during sign up');
     }
   };
 

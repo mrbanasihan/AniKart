@@ -34,14 +34,14 @@ exports.signup = async (req, res) => {
 
     await newUser.save();
 
-    const token = jwt.sign({ userId: user._id }, SECRET_KEY, { expiresIn: '1hr' });
+    const token = jwt.sign({ userId: newUser._id }, SECRET_KEY, { expiresIn: '1hr' });
 
     res.status(201).json({
       message: 'User registered successfully',
       token,
       userId: newUser._id,
       email: newUser.email,
-      userType: newUser.userType,
+      userType: newUser.userType
     });
   } catch (err) {
     console.error(err);
@@ -69,9 +69,11 @@ exports.login = async (req, res) => {
     const token = jwt.sign({ userId: user._id }, SECRET_KEY, { expiresIn: '1hr' });
 
     res.status(200).json({
-      message: 'Login successful', userId: user._id,
-      email: user.email,
-      userType: user.userType
+      message: 'Login successful', token, user: {
+        userId: user._id,
+        email: user.email,
+        userType: user.userType
+      }
     });
   } catch (err) {
     console.error(err);
@@ -88,27 +90,6 @@ exports.findAll = async (req, res) => {
     res.status(500).json({ error: 'Failed to retrieve users' });
   }
 };
-
-// Dummy: add a transaction
-// exports.addTransaction = async (req, res) => {
-//   try {
-//     const { productId, quantity, status, email } = req.body;
-//     const transaction = new Transaction({
-//       _id: new mongoose.Types.ObjectId().toString(), // Generate a new ObjectId
-//       productId,
-//       quantity,
-//       status,
-//       email,
-//       date: new Date(),
-//       time: new Date().toLocaleTimeString(),
-//     });
-//     await transaction.save();
-//     res.status(201).json({ message: 'Transaction added successfully' });
-//   } catch (err) {
-//     console.error(err);
-//     res.status(500).json({ error: 'Failed to add transaction' });
-//   }
-// };
 
 
 // Dummy: Get all transactions by user
@@ -450,34 +431,268 @@ exports.getAllTransactions = async (req, res) => {
 
 
 
-exports.getSalesReport = async (req, res) => {
+/// Sales Report ///
+
+exports.salesSummary = async (req, res) => {
   try {
-    // Aggregate sales data
-    const salesData = await Transaction.aggregate([
-      { $match: { status: 1 } },
-      { $unwind: "$products" }, 
-      {
-        $group: {
-          _id: "$products.productId", // Group by product ID
-          totalQuantity: { $sum: "$products.quantity" },
-          totalSales: { $sum: "$products.totalPrice" },
-          productName: { $first: "$products.name" }, 
-        },
-      },
-      { $sort: { totalSales: -1 } }, 
-    ]);
+    const transactions = await Transaction.find().populate('products.productId'); // populate inside products array
 
-    // Prepare the report
-    const report = {
-      totalSales: salesData.reduce((acc, item) => acc + item.totalSales, 0),
-      totalQuantity: salesData.reduce((acc, item) => acc + item.totalQuantity, 0),
-      bestSellingProduct: salesData[0] || null, 
-      salesData, 
-    };
+    const salesSummary = {};
+    let totalIncome = 0;
 
-    res.status(200).json(report);
-  } catch (err) {
-    console.error("Error generating sales report:", err);
-    res.status(500).json({ error: "Failed to generate sales report" });
+    transactions.forEach(transaction => {
+      transaction.products.forEach(item => {
+        const product = item.productId; // populated product document
+        if (!product) return; // safety check
+
+        const income = product.price * item.quantity;
+
+        if (!salesSummary[product._id]) {
+          salesSummary[product._id] = {
+            name: product.name,
+            type: product.type,
+            price: product.price,
+            totalSold: item.quantity,
+            totalProductIncome: income,
+          };
+        } else {
+          salesSummary[product._id].totalSold += item.quantity;
+          salesSummary[product._id].totalProductIncome += income;
+        }
+
+        totalIncome += income;
+      });
+    });
+
+    res.json({
+      products: salesSummary,
+      Total: totalIncome,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+};
+
+exports.getBestSelling = async (req, res) => {
+  try {
+    const transactions = await Transaction.find().populate('products.productId');
+    const productSales = {};
+
+    transactions.forEach(transaction => {
+      transaction.products.forEach(item => {
+        if (!item.productId) return;
+        const productId = item.productId._id.toString();
+        if (!productSales[productId]) {
+          productSales[productId] = {
+            product: item.productId,
+            totalSold: 0
+          };
+        }
+        productSales[productId].totalSold += item.quantity;
+      });
+    });
+
+    const bestSelling = Object.values(productSales).reduce((max, current) =>
+      current.totalSold > max.totalSold ? current : max
+    );
+
+    res.json({
+      name: bestSelling.product.name,
+      type: bestSelling.type,
+      price: bestSelling.product.price,
+      totalSold: bestSelling.totalSold,
+      totalProductIncome: bestSelling.product.price * bestSelling.totalSold
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+};
+
+
+// Weekly Sales Report
+exports.getWeeklySales = async (req, res) => {
+  try {
+    const endDate = new Date();
+    const startDate = new Date();
+    startDate.setDate(endDate.getDate() - 7);
+
+    const transactions = await Transaction.find({date: { $gte: startDate, $lte: endDate }}).populate('products.productId');
+
+    // Initialize with all 7 days
+    const daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const weeklyData = Array(7).fill().map((_, index) => {
+      const date = new Date(startDate);
+      date.setDate(startDate.getDate() + index);
+      return {
+        date: date.toISOString().split('T')[0],
+        day: daysOfWeek[date.getDay()],
+        sales: 0,
+        transactions: 0,
+        productsSold: 0
+      };
+    });
+
+    transactions.forEach(transaction => {
+      // Convert transaction date to Date object
+      const transactionDate = new Date(transaction.date);
+      // Calculate the index (0 to 6) representing how many days have passed since startDate
+      const dayIndex = Math.floor((transactionDate - startDate) / (1000 * 60 * 60 * 24));
+      
+      // Transactions within 7-day only
+      if (dayIndex >= 0 && dayIndex < 7) {
+        weeklyData[dayIndex].transactions += 1;
+        
+        // Calculate product sales
+        transaction.products.forEach(item => {
+          if (item.productId) {
+            const amount = item.productId.price * item.quantity;
+            weeklyData[dayIndex].sales += amount;
+            weeklyData[dayIndex].productsSold += item.quantity;
+          }
+        });
+      }
+    });
+
+    res.status(200).json({
+      success: true,
+      data: weeklyData, // This is now guaranteed to be an array
+      totalSales: weeklyData.reduce((sum, day) => sum + day.sales, 0),
+      totalTransactions: weeklyData.reduce((sum, day) => sum + day.transactions, 0)
+    });
+  } catch (error) {
+    console.error('Error fetching weekly sales:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to fetch weekly sales data',
+      data: [] // Return empty array on error
+    });
+  }
+};
+
+// Monthly Sales Report
+exports.getMonthlySales = async (req, res) => {
+  try {
+    // Calculate date range (current month)
+    const now = new Date();
+    const startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+    const endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+
+    // Get transactions for current month
+    const transactions = await Transaction.find({
+      date: { $gte: startDate, $lte: endDate }
+    }).populate('products.productId');
+
+    // Group by week
+    const weeklySales = {};
+    const weeksInMonth = Math.ceil((endDate.getDate() + startDate.getDay()) / 7);
+    
+    // Initialize weekly data
+    for (let week = 1; week <= weeksInMonth; week++) {
+      weeklySales[week] = {
+        week,
+        sales: 0,
+        transactions: 0,
+        productsSold: 0
+      };
+    }
+
+    transactions.forEach(transaction => {
+      const transactionDate = new Date(transaction.date);
+      const weekOfMonth = Math.ceil((transactionDate.getDate() + startDate.getDay()) / 7);
+      
+      weeklySales[weekOfMonth].transactions += 1;
+      
+      // Calculate product sales
+      transaction.products.forEach(item => {
+        if (item.productId) {
+          const productTotal = item.productId.price * item.quantity;
+          weeklySales[weekOfMonth].sales += productTotal;
+          weeklySales[weekOfMonth].productsSold += item.quantity;
+        }
+      });
+    });
+
+    // Convert to array format
+    const monthlyData = Object.values(weeklySales);
+
+    res.status(200).json({
+      success: true,
+      data: monthlyData,
+      totalSales: monthlyData.reduce((sum, week) => sum + week.sales, 0),
+      totalTransactions: monthlyData.reduce((sum, week) => sum + week.transactions, 0)
+    });
+  } catch (error) {
+    console.error('Error fetching monthly sales:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to fetch monthly sales data'
+    });
+  }
+};
+
+
+// Annual Sales Report
+exports.getAnnualSales = async (req, res) => {
+  try {
+    // Calculate date range (current year)
+    const now = new Date();
+    const startDate = new Date(now.getFullYear(), 0, 1); // Jan 1 of current year
+    const endDate = new Date(now.getFullYear(), 11, 31); // Dec 31 of current year
+
+    // Get transactions for current year
+    const transactions = await Transaction.find({
+      date: { $gte: startDate, $lte: endDate }
+    }).populate('products.productId');
+
+    // Group by month
+    const monthlySales = {};
+    const months = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    
+    // Initialize monthly data
+    months.forEach((month, index) => {
+      monthlySales[index] = {
+        month,
+        monthNumber: index + 1,
+        sales: 0,
+        transactions: 0,
+        productsSold: 0
+      };
+    });
+
+    transactions.forEach(transaction => {
+      const transactionMonth = new Date(transaction.date).getMonth();
+      
+      monthlySales[transactionMonth].transactions += 1;
+      
+      // Calculate product sales
+      transaction.products.forEach(item => {
+        if (item.productId) {
+          const productTotal = item.productId.price * item.quantity;
+          monthlySales[transactionMonth].sales += productTotal;
+          monthlySales[transactionMonth].productsSold += item.quantity;
+        }
+      });
+    });
+
+    // Convert to array format
+    const annualData = Object.values(monthlySales);
+
+    res.status(200).json({
+      success: true,
+      data: annualData,
+      totalSales: annualData.reduce((sum, month) => sum + month.sales, 0),
+      totalTransactions: annualData.reduce((sum, month) => sum + month.transactions, 0)
+    });
+  } catch (error) {
+    console.error('Error fetching annual sales:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to fetch annual sales data'
+    });
   }
 };

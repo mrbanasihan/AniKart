@@ -36,9 +36,11 @@ const Login = () => {
 
       login(data.token, data.user?.userType);
 
-      
-      const path = data.user.userType === 'admin' ? '/products' : '/shop';
-      navigate(path);
+      if (data.user.userType === 'customer') {
+        navigate('/shop');
+      } else if (data.user.userType === 'admin') {
+        navigate('/products');
+      }
 
     } catch (error: any) {
       alert('Error logging in: ' + error.message);

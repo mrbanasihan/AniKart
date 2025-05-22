@@ -153,6 +153,43 @@ exports.cancelTransaction = async (req, res) => {
     }
 };
 
+exports.getCustomerOrder = async (req, res) => {
+    try {
+        const { userId } = req.params;
+
+        const pendingOrders = await Transaction.find({ userId, status: 0 }).populate('products.productId');
+        const confirmedOrders = await Transaction.find({ userId, status: 1 }).populate('products.productId');
+        const canceledOrders = await Transaction.find({ userId, status: 2 }).populate('products.productId');
+
+        res.status(200).send({
+            success: true,
+            pendingOrders,
+            confirmedOrders,
+            canceledOrders,
+        });
+    } catch (error) {
+        console.error('Error fetching customer orders: ', error);
+        res.status(500).send({ success: false, error: error.message });
+    }
+}
+
+// get pending orders
+exports.getPendingTransactions = async (req, res) => {
+    try {
+        const pendingTransactions = await Transaction.find({ status: 0 })
+            .populate('userId', 'email')
+            .populate('products.productId', 'productName');
+
+        return res.status(200).json({
+            success: true,
+            transactions: pendingTransactions
+        });    
+    } catch (err) {
+        console.error('Error fetching pending transactions: ', err);
+        return res.status(500).json({ success: false, error: err.message });
+    }
+};
+
 // Get best-selling product
 exports.getBestSellingProduct = async (req, res) => {
   try {

@@ -28,6 +28,14 @@ const Shop = () => {
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
   const [typeFilter, setTypeFilter] = useState<"all" | 1 | 2>("all");
 
+  // Check user role and redirect if not customer
+  useEffect(() => {
+    const userRole = localStorage.getItem("userType"); // Get user role from local storage
+    if (userRole !== "customer") {
+      navigate("/signin"); // Redirect to login if not admin
+    }
+  }, [navigate]);
+
   useEffect(() => {
     const fetchProducts = async () => {
       try {
