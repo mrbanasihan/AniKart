@@ -95,6 +95,19 @@ const Shop = () => {
     saveCart(updatedCart);
   };
 
+  const decrementCartItem = (id: string) => {
+    const updatedCart = cart
+      .map(item =>
+        item._id === id
+          ? { ...item, cartQuantity: item.cartQuantity - 1 }
+          : item
+      )
+      .filter(item => item.cartQuantity > 0); // Remove if quantity hits 0
+
+    saveCart(updatedCart);
+  };
+
+
   const totalPrice = cart.reduce(
     (total, item) => total + item.price * item.cartQuantity,
     0
@@ -145,6 +158,23 @@ const Shop = () => {
                       <p className="text-sm text-gray-600">
                         Total: ₱{(item.price * item.cartQuantity).toFixed(2)}
                       </p>
+
+                      {/* New decrement and increment controls */}
+                      <div className="flex items-center gap-2 mt-1">
+                        <button
+                          onClick={() => decrementCartItem(item._id)}
+                          className="px-2 py-1 bg-gray-200 hover:bg-gray-300 rounded text-sm"
+                        >
+                          -
+                        </button>
+                        <span className="text-sm">{item.cartQuantity}</span>
+                        <button
+                          onClick={() => addToCart(item)}
+                          className="px-2 py-1 bg-gray-200 hover:bg-gray-300 rounded text-sm"
+                        >
+                          +
+                        </button>
+                      </div>
                     </div>
                     <button
                       onClick={() => removeFromCart(item._id)}
