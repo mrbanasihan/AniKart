@@ -139,10 +139,65 @@ exports.cancelTransaction = async (req, res) => {
     }
 };
 
+<<<<<<< HEAD
 // get customer orders
 exports.getCustomerOrder = async (req, res) => {
     try {
         const { userId } = req.params;
+=======
+exports.getCustomerOrder = async (req, res) => {
+    try {
+        const { userId } = req.params;
+
+        const pendingOrders = await Transaction.find({ userId, status: 0 }).populate('products.productId');
+        const confirmedOrders = await Transaction.find({ userId, status: 1 }).populate('products.productId');
+        const canceledOrders = await Transaction.find({ userId, status: 2 }).populate('products.productId');
+
+        res.status(200).send({
+            success: true,
+            pendingOrders,
+            confirmedOrders,
+            canceledOrders,
+        });
+    } catch (error) {
+        console.error('Error fetching customer orders: ', error);
+        res.status(500).send({ success: false, error: error.message });
+    }
+}
+
+// get pending orders
+exports.getPendingTransactions = async (req, res) => {
+    try {
+        const pendingTransactions = await Transaction.find({ status: 0 })
+            .populate('userId', 'email')
+            .populate('products.productId', 'productName');
+
+        return res.status(200).json({
+            success: true,
+            transactions: pendingTransactions
+        });    
+    } catch (err) {
+        console.error('Error fetching pending transactions: ', err);
+        return res.status(500).json({ success: false, error: err.message });
+    }
+};
+
+// Get best-selling product
+exports.getBestSellingProduct = async (req, res) => {
+  try {
+    const result = await Transaction.aggregate([
+      { $match: { status: 1 } }, // Only include completed transactions
+      { $unwind: "$products" },
+      { $group: {
+          _id: "$products.productId", // Group by product ID
+          name: { $first: "$products.name" },
+          totalSold: { $sum: "$products.quantity" },
+          totalProductIncome: { $sum: "$products.totalPrice" }
+      }},
+      { $sort: { totalSold: -1 } },
+      { $limit: 1 }
+    ]);
+>>>>>>> 4676dc186aca6618baa53ed6c927f591ef3c8918
 
         const pendingOrders = await Transaction.find({ userId, status: 0 }).populate('products.productId');
         const confirmedOrders = await Transaction.find({ userId, status: 1 }).populate('products.productId');

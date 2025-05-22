@@ -23,7 +23,7 @@ const ProductsPage = () => {
 
   // Check user role and redirect if not admin
   useEffect(() => {
-    const userRole = localStorage.getItem("role"); // Get user role from local storage
+    const userRole = localStorage.getItem("userType"); // Get user role from local storage
     if (userRole !== "admin") {
       navigate("/signin"); // Redirect to login if not admin
     }

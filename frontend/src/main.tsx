@@ -7,29 +7,40 @@ import Login from './pages/Login.tsx';
 import Signup from './pages/Signup.tsx';
 import './index.css'
 import Shop from './pages/Shop.tsx';
-import Order from './pages/Orders.tsx';
+// import Order from './pages/Orders.tsx'; --> change into CustomerOrder
 import AccountManagement from './pages/adminPages/AccountManagement.tsx';
 import ProductsPage from './pages/adminPages/ProductsPage.tsx';
 import AdminOrdersPage from './pages/adminPages/AdminOrdersPage.tsx';
 import CheckoutPage from './pages/Checkout.tsx';
 import SalesPage from './pages/adminPages/SalesPage.tsx';
-import { AuthProvider, ProtectedLayout } from './ProtectedRoutes.tsx';
+import { AdminProtected, AuthProvider, CustomerProtected, PublicRoute } from './ProtectedRoutes.tsx';
+import Orders from './pages/Orders.tsx';
 
 // Import necessary modules and components from React and React Router DOM
 const router = createBrowserRouter([
-  { path: '/', element: <App />, errorElement: <ErrorPage/>},
-  { path: '/signin', element: <Login /> },
-  { path: '/signup', element: <Signup />},
   {
-    element: <ProtectedLayout />,
+    element: <PublicRoute />,
     children: [
-      { path: '/shop', element: <Shop /> },
-      { path: '/my-orders', element: <Order /> },
-      { path: '/checkout', element: <CheckoutPage /> },
-      { path: '/accounts', element: <AccountManagement /> },
+      { path: '/', element: <App />, errorElement: <ErrorPage/>},
+      { path: '/signin', element: <Login /> },
+      { path: '/signup', element: <Signup /> },
+    ],
+  },
+  {
+    element: <AdminProtected />,
+    children: [
       { path: '/products', element: <ProductsPage /> },
+      { path: '/accounts', element: <AccountManagement /> },
       { path: '/orders', element: <AdminOrdersPage /> },
       { path: '/sales', element: <SalesPage /> },
+    ],
+  },
+  {
+    element: <CustomerProtected />,
+    children: [
+      { path: '/shop', element: <Shop /> },
+      { path: '/my-orders', element: <Orders /> },
+      { path: '/checkout', element: <CheckoutPage /> },
     ],
   },
 ]);
