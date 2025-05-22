@@ -1,4 +1,9 @@
+import { useState } from 'react';
+
 const CustomerNavBar = () => {
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const userImage = ""; // Replace with dynamic user image if available
+
     return (
         <header className="bg-green-600 text-white flex items-center justify-between px-6 py-4 w-full">
             {/* Logo + Title */}
@@ -17,14 +22,25 @@ const CustomerNavBar = () => {
                 <a href="/my-orders" className="hover:underline">Order</a>
             </nav>
 
-            {/* Right Profile Button */}
-            <div>
-                <a
-                    href="/profile"
-                    className="bg-white text-green-600 px-4 py-2 rounded hover:bg-green-100 transition"
+            {/* Right Profile Dropdown */}
+            <div className="relative">
+                <button
+                    onClick={() => setIsMenuOpen(!isMenuOpen)}
+                    className="w-10 h-10 rounded-full overflow-hidden border-2 border-white bg-white flex items-center justify-center"
                 >
-                    Profile
-                </a>
+                    {userImage ? (
+                        <img src={userImage} alt="Profile" className="w-full h-full object-cover" />
+                    ) : (
+                        <span className="text-green-600 text-lg">👤</span>
+                    )}
+                </button>
+
+                {isMenuOpen && (
+                    <div className="absolute right-0 mt-2 w-40 bg-white text-gray-800 shadow-md rounded-md overflow-hidden z-10 border border-gray-200">
+                        <a href="/profile" className="block px-4 py-2 text-sm hover:bg-gray-100">View Profile</a>
+                        <a href="/" className="block px-4 py-2 text-sm hover:bg-gray-100">Log out</a>
+                    </div>
+                )}
             </div>
         </header>
     );

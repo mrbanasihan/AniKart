@@ -9,7 +9,7 @@ export default function Root() {
         <> 
             <div className="customer-home flex flex-col justify-center items-center h-screen">
                 <div className="customer-home-content text-center py-10">
-                    <h2 className="text-12xl font-bold text-green-600">Farm to Table</h2> {/* Main heading */}
+                    <h2 className="text-12xl font-bold text-green-600">AniKart</h2> {/* Main heading */}
                 </div>
                 <div className="customer-content flex justify-center">
                     {/* Button to navigate to the sign up page */}
