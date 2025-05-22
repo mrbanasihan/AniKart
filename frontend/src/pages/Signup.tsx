@@ -1,5 +1,6 @@
 import { useState, ChangeEvent, FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../ProtectedRoutes';
 
 interface FormData {
   firstName: string;
@@ -11,6 +12,7 @@ interface FormData {
 
 const Signup = () => {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const [form, setForm] = useState<FormData>({
     firstName: '',
     middleName: '',
@@ -34,14 +36,7 @@ const Signup = () => {
 
       const data = await res.json();
       if (res.ok) {
-        if (data.userId && data.email) {
-          localStorage.setItem('user', data.userId);
-          localStorage.setItem('email', data.email);
-          console.log('Signup: Stored userId and email:', {
-            userId: data.userId,
-            email: data.email,
-          });
-        }
+        login(data.token, data.userType);
         navigate('/shop');
       } else {
         alert(data.error || 'Error during sign up');

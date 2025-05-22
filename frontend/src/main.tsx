@@ -13,7 +13,8 @@ import ProductsPage from './pages/adminPages/ProductsPage.tsx';
 import AdminOrdersPage from './pages/adminPages/AdminOrdersPage.tsx';
 import CheckoutPage from './pages/Checkout.tsx';
 import SalesPage from './pages/adminPages/SalesPage.tsx';
-import { AuthProvider, ProtectedLayout } from './ProtectedRoutes.tsx';
+import { AdminProtected, AuthProvider, CustomerProtected } from './ProtectedRoutes.tsx';
+import Orders from './pages/Orders.tsx';
 
 // Import necessary modules and components from React and React Router DOM
 const router = createBrowserRouter([
@@ -21,15 +22,20 @@ const router = createBrowserRouter([
   { path: '/signin', element: <Login /> },
   { path: '/signup', element: <Signup />},
   {
-    element: <ProtectedLayout />,
+    element: <AdminProtected />,
     children: [
-      { path: '/shop', element: <Shop /> },
-      { path: '/my-orders', element: <Order /> },
-      { path: '/checkout', element: <CheckoutPage /> },
       { path: '/accounts', element: <AccountManagement /> },
       { path: '/products', element: <ProductsPage /> },
       { path: '/orders', element: <AdminOrdersPage /> },
       { path: '/sales', element: <SalesPage /> },
+    ],
+  },
+  {
+    element: <CustomerProtected />,
+    children: [
+      { path: '/shop', element: <Shop /> },
+      { path: '/my-orders', element: <Orders /> },
+      { path: '/checkout', element: <CheckoutPage /> },
     ],
   },
 ]);

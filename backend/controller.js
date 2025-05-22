@@ -33,10 +33,15 @@ exports.signup = async (req, res) => {
     });
 
     await newUser.save();
+
+    const token = jwt.sign({ userId: user._id }, SECRET_KEY, { expiresIn: '1hr' });
+
     res.status(201).json({
       message: 'User registered successfully',
+      token,
       userId: newUser._id,
       email: newUser.email,
+      userType: newUser.userType,
     });
   } catch (err) {
     console.error(err);

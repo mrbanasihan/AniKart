@@ -3,29 +3,42 @@ import { Navigate, Outlet } from 'react-router-dom';
 
 interface Auth {
     isAuthenticated: boolean;
-    login: (token: string) => void;
+    userType: 'admin' | 'customer' | null
+    login: (token: string, userType: 'admin' | 'customer') => void;
     logout: () => void;
 }
 
 const AuthContext = createContext<Auth | null>(null);
 
 export const AuthProvider = ({ children } : { children: JSX.Element }) => {
-    const [isAuthenticated, setIsAuthenticated] = useState(() => {
-        return !!localStorage.getItem('token');
+    const [authState, setAuthState] = useState(() => {
+        const token = localStorage.getItem('token');
+        const userType = localStorage.getItem('userType') as 'admin' | 'customer' | null;
+        return {
+            isAuthenticated: !!token,
+            userType: userType,
+        };
     });
 
-    const login = (token: string) => {
+    const login = (token: string, userType: 'admin' | 'customer') => {
         localStorage.setItem('token', token);
-        setIsAuthenticated(true);
+        localStorage.setItem('userType', userType);
+        setAuthState({isAuthenticated: true, userType: userType});
     };
 
     const logout = () => {
         localStorage.removeItem('token');
-        setIsAuthenticated(false);
+        localStorage.removeItem('userType'); 
+        setAuthState({isAuthenticated: false, userType: null});
     };
 
     return (
-        <AuthContext.Provider value={{ isAuthenticated, login, logout }}>
+        <AuthContext.Provider value={{ 
+            isAuthenticated: authState.isAuthenticated,
+            userType: authState.userType, 
+            login, 
+            logout 
+        }}>
             {children}
         </AuthContext.Provider>
     )
@@ -43,3 +56,31 @@ export const ProtectedLayout = () => {
   const { isAuthenticated } = useAuth();
   return isAuthenticated ? <Outlet /> : <Navigate to="/signin" replace />;
 };
+
+export const AdminProtected = () => {
+    const { isAuthenticated, userType } = useAuth();
+
+    if (!isAuthenticated) {
+        return <Navigate to="/signin" replace />;
+    }
+
+    if (userType !== 'admin') {
+        return <Navigate to="/signin" replace />; 
+    }
+
+    return <Outlet/>;
+}
+
+export const CustomerProtected = () => {
+    const { isAuthenticated, userType } = useAuth();
+
+    if (!isAuthenticated) {
+        return <Navigate to="/signin" replace />;
+    }
+
+    if (userType !== 'customer') {
+        return <Navigate to="/signin" replace />; 
+    }
+
+    return <Outlet/>;
+}

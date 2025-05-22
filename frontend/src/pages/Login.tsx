@@ -1,5 +1,6 @@
 import { useState, ChangeEvent, FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../ProtectedRoutes';
 
 interface LoginForm {
   email: string;
@@ -8,8 +9,8 @@ interface LoginForm {
 
 const Login = () => {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const [form, setForm] = useState<LoginForm>({ email: '', password: '' });
-  const[userType, setUserType] = useState('')
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -29,26 +30,15 @@ const Login = () => {
         throw new Error(data.error || 'Login failed');
       }
 
-      const token = data.token;
-      setUserType(data.userType)
-
-
-      if (data.userId && data.email) {
-        localStorage.setItem('user', data.userId);
-        localStorage.setItem('email', data.email);
-        localStorage.setItem('userType', data.userType);
-        localStorage.setItem('token', token);
-        console.log('Login: Stored userId and email:', {
-          userId: data.userId,
-          email: data.email,
-        });
+      if (!data.token || !data.user?.userType) {
+        throw new Error('Invalid server response');
       }
+
+      login(data.token, data.user?.userType);
+
       
-      if (userType === 'customer') {
-          navigate('/shop'); // Redirect to shop page on successful login if customer type
-      } else {
-          navigate('/products'); // Redirect to products page on successful login if admin type
-      } 
+      const path = data.user.userType === 'admin' ? '/products' : '/shop';
+      navigate(path);
 
     } catch (error: any) {
       alert('Error logging in: ' + error.message);
