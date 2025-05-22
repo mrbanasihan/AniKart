@@ -159,7 +159,6 @@ const Shop = () => {
                   className="px-3 py-2 rounded-lg border border-gray-300 bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500"
                 >
                   <option value="name">Name</option>
-                  <option value="type">Type</option>
                   <option value="price">Price</option>
                   <option value="quantity">Quantity</option>
                 </select>
