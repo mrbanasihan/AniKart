@@ -38,11 +38,7 @@ const Login = () => {
         });
       }
       
-      if (data.userType === 'customer') {
-          navigate('/shop'); // Redirect to shop page on successful login if customer type
-      } else {
-          navigate('/products'); // Redirect to products page on successful login if admin type
-      }
+      navigate('/shop');
     } catch (error: any) {
       alert('Error logging in: ' + error.message);
     }

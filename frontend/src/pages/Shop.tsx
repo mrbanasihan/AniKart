@@ -1,5 +1,3 @@
-// src/pages/Shop.tsx
-
 import { useEffect, useState } from 'react';
 import CustomerNavBar from './components/CustomerNavBar';
 import { ProductCard } from "./components/ProductCard";
@@ -26,9 +24,9 @@ const Shop = () => {
   const [error, setError] = useState<string | null>(null);
   const [cart, setCart] = useState<CartItem[]>([]);
 
-  const [sortField, setSortField] = useState<'name' | 'price' | 'quantity'>('name');
-  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
-  const [typeFilter, setTypeFilter] = useState<'all' | 1 | 2>('all');
+  const [sortField, setSortField] = useState<"name" | "type" | "price" | "quantity">("name");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+  const [typeFilter, setTypeFilter] = useState<"all" | 1 | 2>("all");
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -52,131 +50,163 @@ const Shop = () => {
     }
   }, []);
 
-  const saveCart = (cart: CartItem[]) => {
-    setCart(cart);
-    localStorage.setItem('cart', JSON.stringify(cart));
+  useEffect(() => {
+    const user = localStorage.getItem("user");
+    if (!user && user !== "admin") {
+      navigate("/signin");
+    }
+  }, [navigate]);
+
+  const saveCart = (updated: CartItem[]) => {
+    setCart(updated);
+    localStorage.setItem('cart', JSON.stringify(updated));
+    console.log("Cart items:", updated.map(item => ({
+      _id: item._id,
+      name: item.name,
+      price: item.price,
+      image: item.image,
+      cartQuantity: item.cartQuantity
+    })));
   };
 
-  const addToCart = (product: Product) => {
-    if (product.quantity < 0) {
+  const addToCart = async (product: Product) => {
+    if (product.quantity < 1) {
       alert('This product is out of stock.');
       return;
     }
 
-    const existingIndex = cart.findIndex((item) => item._id === product._id);
+    const idx = cart.findIndex(item => item._id === product._id);
     let updatedCart: CartItem[];
 
-    if (existingIndex !== -1) {
-      const existingItem = cart[existingIndex];
-      if (existingItem.cartQuantity < product.quantity) {
-        updatedCart = cart.map((item, idx) =>
-          idx === existingIndex
-            ? { ...item, cartQuantity: item.cartQuantity + 1 }
-            : item
+    if (idx !== -1) {
+      const existing = cart[idx];
+      if (existing.cartQuantity < product.quantity) {
+        updatedCart = cart.map((item, i) =>
+          i === idx ? { ...item, cartQuantity: item.cartQuantity + 1 } : item
         );
       } else {
-        updatedCart = [...cart];
+        alert('Maximum quantity reached for this product.');
+        return;
       }
     } else {
       updatedCart = [...cart, { ...product, cartQuantity: 1 }];
     }
 
     saveCart(updatedCart);
+
+    // Persist to backend
+    const userId = localStorage.getItem('user');
+    try {
+      const res = await fetch('http://localhost:5000/add-item', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId,
+          productId: product._id,
+          quantity: 1,
+          name: product.name,
+          price: product.price
+        }),
+      });
+      if (!res.ok) throw new Error();
+      const data = await res.json();
+      console.log(data.message);
+    } catch (err) {
+      console.error('Error adding item to cart:', err);
+    }
   };
 
   const removeFromCart = (id: string) => {
-    const updatedCart = cart.filter(item => item._id !== id);
-    saveCart(updatedCart);
+    saveCart(cart.filter(item => item._id !== id));
   };
 
-  const totalPrice = cart.reduce(
-    (total, item) => total + item.price * item.cartQuantity,
-    0
+  const totalPrice = cart.reduce((sum, item) => sum + item.price * item.cartQuantity, 0);
+  const totalItems = cart.reduce((sum, item) => sum + item.cartQuantity, 0);
+
+  // Filter by type
+  const filtered = products.filter(p =>
+    typeFilter === 'all' ? true : p.type === typeFilter
   );
 
-  const totalItems = cart.reduce(
-    (total, item) => total + item.cartQuantity,
-    0
-  );
-
-  const visibleProducts = products
-    .filter(p => (typeFilter === 'all' ? true : p.type === typeFilter))
-    .sort((a, b) => {
-      const aval = a[sortField], bval = b[sortField];
-      if (aval < bval) return sortOrder === 'asc' ? -1 : 1;
-      if (aval > bval) return sortOrder === 'asc' ? 1 : -1;
-      return 0;
-    });
+  // Sort after filtering
+  const visibleProducts = [...filtered].sort((a, b) => {
+    const A = a[sortField];
+    const B = b[sortField];
+    if (typeof A === 'number' && typeof B === 'number') {
+      return sortOrder === 'asc' ? A - B : B - A;
+    }
+    return sortOrder === 'asc'
+      ? String(A).localeCompare(String(B))
+      : String(B).localeCompare(String(A));
+  });
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
       <CustomerNavBar />
 
       <main className="flex flex-grow p-6 space-x-6 max-w-7xl mx-auto">
+        {/* Product Grid */}
         <section className="flex-1">
-          <h2 className="text-2xl font-bold text-green-700 mb-2 text-center">Products</h2>
+          <div className="flex flex-wrap items-center justify-between mb-4 gap-4">
+            <h2 className="text-2xl font-bold text-green-700">Products</h2>
+            <div className="flex flex-wrap items-center gap-3">
+              {/* Sort Field */}
+              <div>
+                <label className="text-sm font-medium text-gray-700 mr-1">Sort by:</label>
+                <select
+                  value={sortField}
+                  onChange={e => setSortField(e.target.value as any)}
+                  className="px-3 py-2 rounded-lg border border-gray-300 bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                >
+                  <option value="name">Name</option>
+                  <option value="type">Type</option>
+                  <option value="price">Price</option>
+                  <option value="quantity">Quantity</option>
+                </select>
+              </div>
 
-          <div className="flex justify-center mb-6 space-x-6">
-            <div>
-              <label htmlFor="sortField" className="block text-sm font-medium text-gray-700 text-center">
-                Sort by
-              </label>
-              <select
-                id="sortField"
-                value={sortField}
-                onChange={(e) => setSortField(e.target.value as any)}
-                className="mt-1 w-40 rounded-md border border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 px-3 py-2 text-sm bg-white hover:border-green-400"
-              >
-                <option value="name">Name</option>
-                <option value="price">Price</option>
-                <option value="quantity">Quantity</option>
-              </select>
-            </div>
+              {/* Sort Order */}
+              <div>
+                <label className="text-sm font-medium text-gray-700 mr-1">Order:</label>
+                <select
+                  value={sortOrder}
+                  onChange={e => setSortOrder(e.target.value as any)}
+                  className="px-3 py-2 rounded-lg border border-gray-300 bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                >
+                  <option value="asc">Ascending</option>
+                  <option value="desc">Descending</option>
+                </select>
+              </div>
 
-            <div>
-              <label htmlFor="sortOrder" className="block text-sm font-medium text-gray-700 text-center">
-                Order
-              </label>
-              <select
-                id="sortOrder"
-                value={sortOrder}
-                onChange={(e) => setSortOrder(e.target.value as any)}
-                className="mt-1 w-40 rounded-md border border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 px-3 py-2 text-sm bg-white hover:border-green-400"
-              >
-                <option value="asc">Ascending</option>
-                <option value="desc">Descending</option>
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="typeFilter" className="block text-sm font-medium text-gray-700 text-center">
-                Type
-              </label>
-              <select
-                id="typeFilter"
-                value={typeFilter}
-                onChange={(e) => {
-                  const v = e.target.value;
-                  setTypeFilter(v === 'all' ? 'all' : Number(v) as 1 | 2);
-                }}
-                className="mt-1 w-40 rounded-md border border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 px-3 py-2 text-sm bg-white hover:border-green-400"
-              >
-                <option value="all">All</option>
-                <option value="2">Poultry</option>
-                <option value="1">Crop</option>
-              </select>
+              {/* Type Filter */}
+              <div>
+                <label className="text-sm font-medium text-gray-700 mr-1">Type:</label>
+                <select
+                  value={typeFilter}
+                  onChange={e => {
+                    const v = e.target.value;
+                    setTypeFilter(v === 'all' ? 'all' : Number(v) as 1 | 2);
+                  }}
+                  className="px-3 py-2 rounded-lg border border-gray-300 bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                >
+                  <option value="all">All Types</option>
+                  <option value="1">Crop</option>
+                  <option value="2">Poultry</option>
+                </select>
+              </div>
             </div>
           </div>
 
           {error && <p className="text-red-500">{error}</p>}
           {visibleProducts.length === 0 && !error ? (
-            <p className="text-gray-500 text-center">No products found.</p>
+            <p className="text-gray-500">No products found.</p>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {visibleProducts.map(product => (
                 <ProductCard
                   key={product._id}
                   product={product}
+                  cart={cart}
                   onAddToCart={addToCart}
                 />
               ))}
@@ -193,10 +223,7 @@ const Shop = () => {
             <>
               <ul className="flex-grow overflow-auto divide-y">
                 {cart.map(item => (
-                  <li
-                    key={item._id}
-                    className="py-2 flex justify-between items-start"
-                  >
+                  <li key={item._id} className="py-2 flex justify-between items-start">
                     <div>
                       <p className="font-semibold">{item.name}</p>
                       <p className="text-sm text-gray-600">
@@ -215,11 +242,13 @@ const Shop = () => {
                   </li>
                 ))}
               </ul>
-              <div className="border-t pt-3 mt-3">
-                <div className="flex justify-between items-baseline">
-                  <p className="text-sm text-gray-600">Total Items: {totalItems}</p>
-                  <p className="text-lg font-semibold">Total: ₱{totalPrice.toFixed(2)}</p>
-                </div>
+              <div className="border-t pt-3 mt-3 space-y-1">
+                <p className="text-sm text-gray-600 text-right">
+                  Total Items: {totalItems}
+                </p>
+                <p className="font-semibold text-lg text-right">
+                  Total: ₱{totalPrice.toFixed(2)}
+                </p>
                 <button
                   onClick={() => navigate('/checkout')}
                   className="mt-3 w-full bg-green-600 text-white py-2 rounded hover:bg-green-700 transition"

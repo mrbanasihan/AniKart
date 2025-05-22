@@ -7,13 +7,12 @@ import Login from './pages/Login.tsx';
 import Signup from './pages/Signup.tsx';
 import './index.css'
 import Shop from './pages/Shop.tsx';
-// import Order from './pages/Orders.tsx'; --> change into CustomerOrder
+import Order from './pages/Orders.tsx';
 import AccountManagement from './pages/adminPages/AccountManagement.tsx';
 import ProductsPage from './pages/adminPages/ProductsPage.tsx';
 import AdminOrdersPage from './pages/adminPages/AdminOrdersPage.tsx';
 import CheckoutPage from './pages/Checkout.tsx';
 import SalesPage from './pages/adminPages/SalesPage.tsx';
-import CustomerOrders from './pages/components/CustomerOrders.tsx';
 
 
 // Import necessary modules and components from React and React Router DOM
@@ -22,7 +21,7 @@ const router = createBrowserRouter([
   { path: '/signin', element: <Login /> },
   { path: '/signup', element: <Signup />},
   { path: '/shop', element: <Shop />},
-  { path: '/my-orders', element: <CustomerOrders />},
+  { path: '/my-orders', element: <Order />},
   { path: '/accounts', element: <AccountManagement />},
   { path: '/products', element: <ProductsPage />},
   { path: '/orders', element: <AdminOrdersPage />},

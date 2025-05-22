@@ -1,7 +1,16 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const CustomerNavBar = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const navigate = useNavigate(); // ✅ Enables navigation
+
+    const handleLogout = () => {
+        localStorage.removeItem("user"); // ✅ Remove stored user ID
+        localStorage.removeItem("email"); // ✅ Remove stored email
+        navigate("/"); // ✅ Redirect to homepage after logout
+    };
+
     const userImage = ""; // Replace with dynamic user image if available
 
     return (
@@ -38,7 +47,12 @@ const CustomerNavBar = () => {
                 {isMenuOpen && (
                     <div className="absolute right-0 mt-2 w-40 bg-white text-gray-800 shadow-md rounded-md overflow-hidden z-10 border border-gray-200">
                         <a href="/profile" className="block px-4 py-2 text-sm hover:bg-gray-100">View Profile</a>
-                        <a href="/" className="block px-4 py-2 text-sm hover:bg-gray-100">Log out</a>
+                        <button
+                            onClick={handleLogout}
+                            className="block px-4 py-2 text-sm w-full text-left hover:bg-gray-100"
+                        >
+                            Log out
+                        </button>
                     </div>
                 )}
             </div>

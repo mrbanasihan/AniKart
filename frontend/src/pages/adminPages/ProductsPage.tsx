@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import AdminNavBar from '../components/AdminNavBar';
 import AddProductButton from '../components/AddProductButton';
 import { AdminProductCard } from '../components/AdminProducts';
-
 
 // Define the Product interface to type the product data
 interface Product {
@@ -15,10 +15,19 @@ interface Product {
   image: string;
 }
 
-// Define the Shop component
+// Define the ProductsPage component
 const ProductsPage = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [error, setError] = useState<string | null>(null); // Track errors
+  const navigate = useNavigate(); // Initialize useNavigate
+
+  // Check user role and redirect if not admin
+  useEffect(() => {
+    const userRole = localStorage.getItem("role"); // Get user role from local storage
+    if (userRole !== "admin") {
+      navigate("/signin"); // Redirect to login if not admin
+    }
+  }, [navigate]);
 
   // Fetch products from the server when the component mounts
   useEffect(() => { 
@@ -65,4 +74,4 @@ const ProductsPage = () => {
   );
 };
 
-export default ProductsPage; // Export the Shop component for use in other parts of the application
+export default ProductsPage; // Export the ProductsPage component for use in other parts of the application

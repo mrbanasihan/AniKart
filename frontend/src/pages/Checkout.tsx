@@ -28,57 +28,61 @@ const CheckoutPage = () => {
     );
 
     const handleConfirmOrder = async () => {
-        const userId = localStorage.getItem('user');
-        const email = localStorage.getItem('email');
+    const userId = localStorage.getItem('user');
+    const email = localStorage.getItem('email');
 
-        console.log('Checkout info:', { userId, email, cartLength: cart.length }); 
+    console.log('User info:', { userId, email });
 
-        if (!userId || !email || cart.length === 0) {
-            alert('Missing user information or cart is empty.');
-            return;
+    if (!userId || !email || cart.length === 0) {
+        alert('Missing user information or cart is empty.');
+        return;
+    }
+
+    setIsProcessing(true);
+
+    const currentDate = new Date();
+    const currentTime = currentDate.toTimeString().split(' ')[0];
+
+    const products = cart.map((item) => ({
+        productId: item._id,
+        name: item.name, // ✅ Include name
+        price: item.price, // ✅ Include price
+        quantity: item.cartQuantity,
+    }));
+
+    console.log('Checkout products:', products); // ✅ Log product details
+
+    try {
+        const res = await fetch('http://localhost:5000/transactions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                products,
+                status: 0, 
+                date: currentDate,
+                time: currentTime,
+                userId,
+                email,
+            }),
+        });
+
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+            alert('Order placed successfully!');
+            localStorage.removeItem('cart');  
+            setCart([]);                     
+            navigate('/my-orders');
+        } else {
+            alert(data.message || 'Failed to place order.');
         }
-
-        setIsProcessing(true);
-
-        const currentDate = new Date();
-        const currentTime = currentDate.toTimeString().split(' ')[0];
-
-        const products = cart.map((item) => ({
-            productId: item._id,
-            quantity: item.cartQuantity,
-        }));
-
-        try {
-            const res = await fetch('http://localhost:5000/transactions', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    products,
-                    status: 0, // new order
-                    date: currentDate,
-                    time: currentTime,
-                    userId,
-                    email,
-                }),
-            });
-
-            const data = await res.json();
-
-            if (res.ok && data.success) {
-                alert('Order placed successfully!');
-                localStorage.removeItem('cart');  // Clear cart after order
-                setCart([]);                      // Update UI as well
-                navigate('/my-orders');
-            } else {
-                alert(data.message || 'Failed to place order.');
-            }
-        } catch (err) {
-            console.error('Checkout error:', err);
-            alert('Something went wrong while placing your order.');
-        } finally {
-            setIsProcessing(false);
-        }
-    };
+    } catch (err) {
+        console.error('Checkout error:', err);
+        alert('Something went wrong while placing your order.');
+    } finally {
+        setIsProcessing(false);
+    }
+};
 
     return (
         <div className="min-h-screen flex flex-col bg-gray-50">

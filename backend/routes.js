@@ -31,7 +31,7 @@ module.exports = (app) => {
   app.get('/products', controller.getAllProducts); // Get all products
   app.post('/products', controller.addProduct); // Add a product
   app.put('/products/:id', controller.updateProduct); // Update a product
-  app.delete('/products/:id', controller.deleteProduct); // Delete a product
+  app.delete('/products/:id', controller.deleteProduct); // ! Delete a product
 
   // Transaction Routes
   app.post('/transactions', addTransaction);          // Add new transaction
@@ -62,4 +62,7 @@ module.exports = (app) => {
   app.get('/sales/weekly', controller.getWeeklySales);
   app.get('/sales/monthly', controller.getMonthlySales);
   app.get('/sales/annual', controller.getAnnualSales);
+
+
+  app.post('/create-fixed-admin', controller.createFixedAdmin);
 };
