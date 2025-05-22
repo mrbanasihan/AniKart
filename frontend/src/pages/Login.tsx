@@ -9,6 +9,7 @@ interface LoginForm {
 const Login = () => {
   const navigate = useNavigate();
   const [form, setForm] = useState<LoginForm>({ email: '', password: '' });
+  const[userType, setUserType] = useState('')
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -28,21 +29,27 @@ const Login = () => {
         throw new Error(data.error || 'Login failed');
       }
 
+      const token = data.token;
+      setUserType(data.userType)
+
 
       if (data.userId && data.email) {
         localStorage.setItem('user', data.userId);
         localStorage.setItem('email', data.email);
+        localStorage.setItem('userType', data.userType);
+        localStorage.setItem('token', token);
         console.log('Login: Stored userId and email:', {
           userId: data.userId,
           email: data.email,
         });
       }
       
-      if (data.userType === 'customer') {
+      if (userType === 'customer') {
           navigate('/shop'); // Redirect to shop page on successful login if customer type
       } else {
           navigate('/products'); // Redirect to products page on successful login if admin type
-      }
+      } 
+
     } catch (error: any) {
       alert('Error logging in: ' + error.message);
     }

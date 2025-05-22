@@ -14,20 +14,25 @@ import AdminOrdersPage from './pages/adminPages/AdminOrdersPage.tsx';
 import CheckoutPage from './pages/Checkout.tsx';
 import SalesPage from './pages/adminPages/SalesPage.tsx';
 import CustomerOrders from './pages/components/CustomerOrders.tsx';
-
+import { AuthProvider, ProtectedLayout } from './ProtectedRoutes.tsx';
 
 // Import necessary modules and components from React and React Router DOM
 const router = createBrowserRouter([
   { path: '/', element: <App />, errorElement: <ErrorPage/>},
   { path: '/signin', element: <Login /> },
   { path: '/signup', element: <Signup />},
-  { path: '/shop', element: <Shop />},
-  { path: '/my-orders', element: <CustomerOrders />},
-  { path: '/accounts', element: <AccountManagement />},
-  { path: '/products', element: <ProductsPage />},
-  { path: '/orders', element: <AdminOrdersPage />},
-  { path: '/checkout', element: <CheckoutPage />},
-  { path: '/sales', element: <SalesPage />},
+  {
+    element: <ProtectedLayout />,
+    children: [
+      { path: '/shop', element: <Shop /> },
+      { path: '/my-orders', element: <CustomerOrders /> },
+      { path: '/checkout', element: <CheckoutPage /> },
+      { path: '/accounts', element: <AccountManagement /> },
+      { path: '/products', element: <ProductsPage /> },
+      { path: '/orders', element: <AdminOrdersPage /> },
+      { path: '/sales', element: <SalesPage /> },
+    ],
+  },
 ]);
 
 // This is the entry point of the application
@@ -36,7 +41,9 @@ if (rootElement) { // Check if the root element exists
   // If it exists, create a root and render the application inside it
   createRoot(rootElement).render(
     <StrictMode>
-      <RouterProvider router={router} /> 
+      <AuthProvider>
+        <RouterProvider router={router} /> 
+      </AuthProvider>
     </StrictMode>,
   );
 } else { 

@@ -1,11 +1,19 @@
 import { useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../ProtectedRoutes';
 
 const AdminNavBar = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const userImage = ""; // Replace with dynamic user image URL if available
     const location = useLocation(); 
     const currentPath = location.pathname;
+    const { logout } = useAuth();
+    const navigate = useNavigate();
+
+    const handleLogout = () => {
+        logout();
+        navigate('/signin');
+    }
 
     const getLinkClass = (path: string) =>
         currentPath === path
@@ -15,7 +23,14 @@ const AdminNavBar = () => {
     return (
         <nav className="fixed w-full z-20 top-0 start-0">
             <div className="flex items-center justify-between px-6 py-5 bg-gradient-to-r from-[#85C559] to-[#4B985C]">
-                <h1 className="text-xl font-semibold" style={{ color: '#094D48' }}>Anikart</h1>
+                <div className="flex items-center space-x-3">
+                    <img
+                        src="/logo.png"
+                        alt="AniKart Logo"
+                        className="h-10 w-10 object-contain"
+                    />
+                    <h1 className="text-xl font-bold">AniKart</h1>
+                </div>
 
                 <div className="flex gap-6">
                     <a href="/products" className={getLinkClass("/products")}>Products</a>
@@ -38,8 +53,12 @@ const AdminNavBar = () => {
 
                     {isMenuOpen && (
                         <div className="absolute right-0 mt-2 w-40 bg-white shadow-md rounded-md overflow-hidden z-10 border border-gray-200">
-                            <a href="/profile" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">View Profile</a>
-                            <a href="/" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Log out</a>
+                            <a
+                                onClick={handleLogout}
+                                className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                            >
+                                Log out
+                            </a>
                         </div>
                     )}
                 </div>
