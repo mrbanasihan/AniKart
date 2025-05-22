@@ -1,3 +1,4 @@
+// routes.js
 const controller = require('./controller');
 const express = require('express');
 const {
@@ -7,8 +8,6 @@ const {
   cancelOrder,
   getCustomerOrder,
 } = require('./controllers/transactionController');
-
-
 
 module.exports = (app) => {
 
@@ -23,12 +22,11 @@ module.exports = (app) => {
   });
 
   // Auth Routes
-
   app.post('/signup', controller.signup);
   app.post('/login', controller.login);
 
-
   // Product Routes
+  // Supports ?sort=<name|type|price|quantity>&order=<asc|desc>
   app.get('/products', controller.getAllProducts); // Get all products
   app.post('/products', controller.addProduct); // Add a product
   app.put('/products/:id', controller.updateProduct); // Update a product
@@ -41,10 +39,8 @@ module.exports = (app) => {
   app.delete('/cancel-order/:orderId', cancelOrder);
   app.get('/customer-orders/:userId', getCustomerOrder);
 
-
   // Admin Order Fulfillment Routes
   app.get('/transactions', controller.getAllTransactions);
-
 
   // Add the route to get all customers
   app.get('/find-all', controller.findAll);
@@ -64,6 +60,4 @@ module.exports = (app) => {
   app.get('/sales/weekly', controller.getWeeklySales);
   app.get('/sales/monthly', controller.getMonthlySales);
   app.get('/sales/annual', controller.getAnnualSales);
-
-
 };

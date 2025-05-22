@@ -31,6 +31,7 @@ const SECRET_KEY = 'secretkey'
 //   }
 // };
 
+
 // Signup controller
 exports.signup = async (req, res) => {
   try {
@@ -107,28 +108,6 @@ exports.findAll = async (req, res) => {
   }
 };
 
-// Dummy: add a transaction
-// exports.addTransaction = async (req, res) => {
-//   try {
-//     const { productId, quantity, status, email } = req.body;
-//     const transaction = new Transaction({
-//       _id: new mongoose.Types.ObjectId().toString(), // Generate a new ObjectId
-//       productId,
-//       quantity,
-//       status,
-//       email,
-//       date: new Date(),
-//       time: new Date().toLocaleTimeString(),
-//     });
-//     await transaction.save();
-//     res.status(201).json({ message: 'Transaction added successfully' });
-//   } catch (err) {
-//     console.error(err);
-//     res.status(500).json({ error: 'Failed to add transaction' });
-//   }
-// };
-
-
 // Dummy: Get all transactions by user
 exports.getTransactionsByUser = async (req, res) => {
   try {
@@ -198,10 +177,22 @@ exports.deleteUser =async (req, res) => {
 }
 
 /// PRODUCT MANAGEMENT ///
-// Get all products
+// Get all products (with sorting)
 exports.getAllProducts = async (req, res) => {
+  // Read sort field and order from query params
+  const { sort = 'name', order = 'asc' } = req.query;
+  // Build Mongoose sort object
+  const sortOptions = {};
+  const orderVal = order === 'asc' ? 1 : -1;
+  // Only allow sorting by these fields
+  if (['name', 'type', 'price', 'quantity'].includes(sort)) {
+    sortOptions[sort] = orderVal;
+  } else {
+    sortOptions['name'] = 1;
+  }
+
   try {
-    const products = await Product.find();
+    const products = await Product.find().sort(sortOptions);
     res.json(products);
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch products' });
@@ -278,7 +269,7 @@ exports.deleteProduct = async (req, res) => {
     console.error(err);
     res.status(500).json({ error: 'Failed to delete product' });
   }
-}
+};
 
 /// CART MANAGEMENT ///
 
