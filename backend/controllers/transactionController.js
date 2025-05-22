@@ -160,3 +160,20 @@ exports.getCustomerOrder = async (req, res) => {
         res.status(500).send({ success: false, error: error.message });
     }
 }
+
+// get pending orders
+exports.getPendingTransactions = async (req, res) => {
+    try {
+        const pendingTransactions = await Transaction.find({ status: 0 })
+            .populate('userId', 'email')
+            .populate('products.productId', 'productName');
+
+        return res.status(200).json({
+            success: true,
+            transactions: pendingTransactions
+        });    
+    } catch (err) {
+        console.error('Error fetching pending transactions: ', err);
+        return res.status(500).json({ success: false, error: err.message });
+    }
+}
