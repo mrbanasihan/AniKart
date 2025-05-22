@@ -7,8 +7,29 @@ const jwt = require('jsonwebtoken'); // token that follows the user
 const mongoose = require('mongoose'); // schema and to connect in mongodb
 // const cors = require('cors')
 // const bodyParser = require('body-parser') // parse data into json
+// const { SignJWT, jwtVerify } = require('jose');
 
 const SECRET_KEY = 'secretkey'
+// const key = new TextEncoder().encode(SECRET_KEY);
+
+// exports.encrypt = async (payload) => {
+//   return await new SignJWT(payload)
+//     .setProtectedHeader({ alg: "HS256" })
+//     .setIssueAt()
+//     .setExpirationTime("1h")
+//     .sign(key);
+// };
+
+// exports.decrypt = async (session) => {
+//   try {
+//     const { payload } = await jwtVerify(session, encodedKey, {
+//       algorithm: ["HS256"],
+//     });
+//     return payload; 
+//   } catch (err) {
+//     console.log("Failed to verify session");
+//   }
+// };
 
 // Signup controller
 exports.signup = async (req, res) => {
@@ -64,9 +85,11 @@ exports.login = async (req, res) => {
     const token = jwt.sign({ userId: user._id }, SECRET_KEY, { expiresIn: '1hr' });
 
     res.status(200).json({
-      message: 'Login successful', userId: user._id,
+      message: 'Login successful', token, user: {
+      userId: user._id,
       email: user.email,
       userType: user.userType
+      }
     });
   } catch (err) {
     console.error(err);
