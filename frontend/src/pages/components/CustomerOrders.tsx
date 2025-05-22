@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import CustomerNavBar from './CustomerNavBar';
-// import TransactionCard from './TransactionCard';
 import OrderCard from './OrderCard';
 
 interface Product {
     productId?: {
-        productName: string;
+        name: string;
     };
     quantity: number;
 }
@@ -15,7 +14,7 @@ type OrderStatus = 0 | 1 | 2;
 interface Order {
     _id: string;
     products: Product[];
-    status: OrderStatus; // 0 = Pending, 1 = Confirmed, 2 = Cancelled
+    status: OrderStatus;
 }
 
 const statusTextMap: Record<OrderStatus, string> = {
@@ -97,10 +96,22 @@ const CustomerOrders: React.FC = () => {
         <>
             <CustomerNavBar />
             <div className="customer-orders container mx-auto px-4 py-6">
-                <h2 id="customer-orders-h2" className="text-3xl font-bold mb-6">
-                    Manage Order Requests
-                </h2>
-                <div className="customer-orders-container space-y-8">
+                <h2 className="text-3xl font-bold mb-6">Manage Order Requests</h2>
+
+                {/* Order counters */}
+                <div className="flex gap-4 mb-8">
+                    <div className="bg-yellow-100 text-yellow-800 px-4 py-2 rounded shadow">
+                        Pending: {pendingOrders.length}
+                    </div>
+                    <div className="bg-green-100 text-green-800 px-4 py-2 rounded shadow">
+                        Confirmed: {confirmedOrders.length}
+                    </div>
+                    <div className="bg-red-100 text-red-800 px-4 py-2 rounded shadow">
+                        Cancelled: {canceledOrders.length}
+                    </div>
+                </div>
+
+                <div className="space-y-8">
                     {renderOrders(pendingOrders, 'Pending Orders', true)}
                     {renderOrders(confirmedOrders, 'Confirmed Orders')}
                     {renderOrders(canceledOrders, 'Cancelled Orders')}

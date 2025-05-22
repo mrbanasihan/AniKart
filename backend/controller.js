@@ -407,6 +407,7 @@ exports.getAllTransactions = async (req, res) => {
   }
 };
 
+
 /// Sales Report ///
 
 exports.salesSummary = async (req, res) => {
