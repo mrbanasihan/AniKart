@@ -7,7 +7,6 @@ import Login from './pages/Login.tsx';
 import Signup from './pages/Signup.tsx';
 import './index.css'
 import Shop from './pages/Shop.tsx';
-import Order from './pages/Orders.tsx';
 import AccountManagement from './pages/adminPages/AccountManagement.tsx';
 import ProductsPage from './pages/adminPages/ProductsPage.tsx';
 import AdminOrdersPage from './pages/adminPages/AdminOrdersPage.tsx';
