@@ -46,7 +46,9 @@ exports.addTransaction = async (req, res) => {
         return res.status(500).json({ success: false, error: err.message });
     }
 };
-// Cancel Order (hard cancel) --> customer side
+// ...existing code...
+
+// Cancel Order 
 exports.cancelOrder = async (req, res) => {
     try {
         const { orderId } = req.params;
@@ -139,12 +141,6 @@ exports.cancelTransaction = async (req, res) => {
     }
 };
 
-<<<<<<< HEAD
-// get customer orders
-exports.getCustomerOrder = async (req, res) => {
-    try {
-        const { userId } = req.params;
-=======
 exports.getCustomerOrder = async (req, res) => {
     try {
         const { userId } = req.params;
@@ -197,20 +193,104 @@ exports.getBestSellingProduct = async (req, res) => {
       { $sort: { totalSold: -1 } },
       { $limit: 1 }
     ]);
->>>>>>> 4676dc186aca6618baa53ed6c927f591ef3c8918
 
-        const pendingOrders = await Transaction.find({ userId, status: 0 }).populate('products.productId');
-        const confirmedOrders = await Transaction.find({ userId, status: 1 }).populate('products.productId');
-        const canceledOrders = await Transaction.find({ userId, status: 2 }).populate('products.productId');
-
-        res.status(200).send({
-            success: true,
-            pendingOrders,
-            confirmedOrders,
-            canceledOrders,
-        });
-    } catch (error) {
-        console.error('Error fetching customer orders: ', error);
-        res.status(500).send({ success: false, error: error.message });
+    if (result.length > 0) {
+      const bestSeller = result[0];
+      return res.status(200).json({ success: true, bestSeller });
+    } else {
+      return res.status(404).json({ success: false, message: 'No best-selling product found' });
     }
-}
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+};
+
+exports.getSalesData = async (req, res) => {
+  const { period } = req.params;
+  const match = { status: 1 };
+  let groupBy;
+  let startDate;
+  let endDate = new Date();
+
+  switch (period) {
+    case 'weekly':
+      startDate = new Date();
+      startDate.setDate(endDate.getDate() - 7);
+      groupBy = { $dateToString: { format: "%Y-%m-%d", date: "$date" } };
+      break;
+    case 'monthly':
+      startDate = new Date();
+      startDate.setMonth(endDate.getMonth() - 1);
+      groupBy = { $week: "$date" };
+      break;
+    case 'annual':
+      startDate = new Date();
+      startDate.setFullYear(endDate.getFullYear() - 1);
+      groupBy = { $month: "$date" };
+      break;
+    default:
+      return res.status(400).json({ success: false, message: 'Invalid period' });
+  }
+
+  try {
+    const result = await Transaction.aggregate([
+      { $match: { ...match, date: { $gte: startDate, $lte: endDate } } },
+      { $unwind: "$products" },
+      { $group: {
+          _id: {
+            period: groupBy,
+            transactionId: "$_id",
+            productId: "$products.productId",
+            name: "$products.name",
+            quantity: "$products.quantity",
+            price: "$products.price",
+            email: "$email"
+          },
+          total: { $sum: "$products.totalPrice" }
+        }
+      },
+      { $sort: { "_id.period": 1 } }
+    ]);
+
+    // Format for frontend
+    const data = result.map(item => ({
+      period: item._id.period,
+      transactionId: item._id.transactionId,
+      productId: item._id.productId,
+      name: item._id.name,
+      quantity: item._id.quantity,
+      price: item._id.price,
+      email: item._id.email,
+      total: item.total
+    }));
+
+    res.status(200).json({ success: true, data });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+};
+
+
+// Get daily sales
+exports.getDailySales = async (req, res) => {
+  try {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const tomorrow = new Date(today);
+    tomorrow.setDate(today.getDate() + 1);
+
+    const sales = await Transaction.aggregate([
+      { $match: { date: { $gte: today, $lt: tomorrow }, status: 1 } },
+      { $unwind: "$products" },
+      { $group: {
+          _id: null,
+          totalSales: { $sum: "$products.totalPrice" },
+          totalTransactions: { $sum: 1 }
+      }}
+    ]);
+
+    res.status(200).json({ success: true, totalSales: sales[0]?.totalSales || 0, totalTransactions: sales[0]?.totalTransactions || 0 });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+};

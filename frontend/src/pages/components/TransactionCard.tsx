@@ -5,7 +5,7 @@ interface Product {
     name: string;
     quantity: number;
     totalPrice: number;
-    imageUrl: string; // ✅ Add image field
+    imageUrl: string; // Add image field
 }
 
 
@@ -37,22 +37,23 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order }) => {
 
     const handleUpdateStatus = async (newStatus: number) => {
         try {
+            const token = localStorage.getItem("token");
             const res = await fetch(`http://localhost:5000/transactions/${order._id}/update`, {
                 method: "PUT",
-                headers: { "Content-Type": "application/json" },
+                headers: { 'Authorization': `Bearer ${token}`, "Content-Type": "application/json" },
                 body: JSON.stringify({ status: newStatus }),
             });
 
             if (!res.ok) throw new Error("Failed to update order status");
 
-            window.location.reload(); // ✅ Refresh orders after update
+            window.location.reload(); // Refresh orders after update
         } catch (err) {
             console.error("Error updating order:", err);
             alert("Failed to update order.");
         }
     };
 
-    // ✅ Compute total order price
+    // Compute total order price
     const totalOrderPrice = order.products.reduce((sum, product) => sum + product.totalPrice, 0);
 
     return (
@@ -84,7 +85,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order }) => {
                 ))}
             </div>
 
-            {/* ✅ Ensure Total Price is Consistent */}
+            {/* Ensure Total Price is Consistent */}
             <div className="mt-6 text-right border-t border-gray-300 pt-4">
                 <p className="text-xl font-bold text-gray-800 w-full">Total Price: ₱{totalOrderPrice.toFixed(2)}</p>
             </div>
@@ -92,7 +93,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order }) => {
             {/* Buttons Section */}
             {order.status === 0 && (
                 <div className="mt-6 flex space-x-4">
-                    {/* ✅ Admin can Confirm or Cancel */}
+                    {/* Admin can Confirm or Cancel */}
                     {userRole === "admin" && (
                         <button 
                             onClick={() => handleUpdateStatus(1)} // Confirm order
@@ -102,7 +103,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order }) => {
                         </button>
                     )}
 
-                    {/* ✅ Both Admin & Customer can Cancel */}
+                    {/* Both Admin & Customer can Cancel */}
                     <button 
                         onClick={() => handleUpdateStatus(2)} // Cancel order
                         className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition w-full"

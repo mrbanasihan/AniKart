@@ -50,9 +50,10 @@ export const AdminProductCard: React.FC<ProductCardProps> = ({ product }) => {
         }
 
         try {
+            const token = localStorage.getItem("token");
             const res = await fetch(`http://localhost:5000/products/${_id}`, {
                 method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
                 body: JSON.stringify(update),
             })
 
@@ -73,9 +74,10 @@ export const AdminProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
     const deleteProduct = async (_id: string) => {
         try {
+            const token = localStorage.getItem("token");
             const res = await fetch(`http://localhost:5000/products/${_id}`, {
                 method: 'DELETE',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
                 body: JSON.stringify(product),
             })
 

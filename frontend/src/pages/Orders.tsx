@@ -41,7 +41,14 @@ const Order = () => {
           return;
         }
 
-        const res = await fetch(`http://localhost:5000/transactions/${email}`);
+        const token = localStorage.getItem("token");
+        const res = await fetch(`http://localhost:5000/transactions/${email}`, {
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+
         if (res.status === 404) {
           setOrders([]);
           return;

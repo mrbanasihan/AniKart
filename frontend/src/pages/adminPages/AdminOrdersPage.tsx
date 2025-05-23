@@ -1,149 +1,95 @@
-import React, { useEffect, useState } from 'react';
-import AdminNavBar from '../components/AdminNavBar';
-import OrderCard from '../components/OrderCard';
+import { useEffect, useState } from "react";
+import AdminNavBar from "../components/AdminNavBar";
+import { OrderCard } from "../components/TransactionCard";
+import { useNavigate } from 'react-router-dom'; 
 
+
+// Define the product structure inside an order
 interface Product {
-    productId?: {
-        name: string;
-    };
+    productId: string;
+    name: string;
     quantity: number;
+    totalPrice: number;
+    imageUrl: string; // ✅ Add image field
 }
 
-type OrderStatus = 0 | 1 | 2;
-
+// Define the Order interface
 interface Order {
     _id: string;
-    userId?: {
-        email: string;
-    };
-    products: Product[];
-    status: OrderStatus;
-    date: string;
+    products: Product[]; // ✅ Ensure products exist
+    status: number; // ✅ Status stored as a number (0 = Pending, 1 = Complete, 2 = Canceled)
+    email: string;
+    dateOrdered: string;
     time: string;
 }
 
-const statusTextMap: Record<OrderStatus, string> = {
-    0: 'Pending',
-    1: 'Confirmed',
-    2: 'Cancelled',
-};
+// Define the Order component
+const AdminOrdersPage = () => {    
+    const [orders, setOrders] = useState<Order[]>([]);
+    const [error, setError] = useState<string | null>(null); // Track errors
+    const navigate = useNavigate(); // Initialize useNavigate
 
-const AdminOrders: React.FC = () => {
-    const [pendingOrders, setPendingOrders] = useState<Order[]>([]);
-    const [confirmedOrders, setConfirmedOrders] = useState<Order[]>([]);
-    const [cancelledOrders, setCancelledOrders] = useState<Order[]>([]);
+  useEffect(() => {
+    const userRole = localStorage.getItem("role"); // Get user role from local storage
+    if (userRole !== "admin") {
+      navigate("/signin"); // Redirect to login if not admin
+    }
+  }, [navigate]);
 
+    // Fetch orders from the server when the component mounts
     useEffect(() => {
-        fetchAllOrders();
+        const fetchOrders = async () => {
+            try {
+                const res = await fetch("http://localhost:5000/transactions"); // ✅ Correct route
+
+                if (!res.ok) throw new Error("Failed to fetch orders");
+
+                const data = await res.json();
+
+                if (!Array.isArray(data) || data.length === 0) { // ✅ Handle empty response
+                    setOrders([]);
+                    return;
+                }
+
+                setOrders(data.map(order => ({
+                    _id: order._id,
+                    status: order.status,
+                    email: order.email,
+                    dateOrdered: order.date,
+                    time: order.time,
+                    products: order.products.length > 0 ? order.products.map((product: any) => ({
+                        productId: product.productId,
+                        name: product.name, 
+                        quantity: product.quantity, 
+                        totalPrice: product.totalPrice,
+                    })) : []
+                })));
+            } catch (err: any) {
+                console.error("Error fetching orders:", err);
+                setError("No orders found.");
+            }
+        };
+
+        fetchOrders();
     }, []);
 
-    const fetchAllOrders = async () => {
-        try {
-            const res = await fetch('http://localhost:5000/transactions');
-            if (!res.ok) throw new Error('Failed to fetch orders');
-            const data: Order[] = await res.json();
-
-            setPendingOrders(data.filter(o => o.status === 0));
-            setConfirmedOrders(data.filter(o => o.status === 1));
-            setCancelledOrders(data.filter(o => o.status === 2));
-        } catch (error) {
-            console.error(error);
-        }
-    };
-
-    const approveOrder = async (id: string) => {
-        try {
-            const res = await fetch('http://localhost:5000/update-transaction-status', {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ transactionId: id, status: 1 }),
-            });
-            const result = await res.json();
-            if (result.success) {
-                alert('Order approved');
-                fetchAllOrders();
-            } else {
-                alert('Failed to approve order');
-            }
-        } catch (err) {
-            console.error(err);
-        }
-    };
-
-    const declineOrder = async (id: string) => {
-        try {
-            const res = await fetch('http://localhost:5000/transactions/cancel', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ transactionId: id }),
-            });
-            const result = await res.json();
-            if (result.success) {
-                alert('Order declined');
-                fetchAllOrders();
-            } else {
-                alert('Failed to decline order');
-            }
-        } catch (err) {
-            console.error(err);
-        }
-    };
-
-    const renderOrders = (
-        orders: Order[],
-        title: string,
-        showApproveButton = false,
-        showDeclineButton = false
-    ) => (
+    return (
         <>
-            <h2 className="text-3xl font-bold mb-4">{title}</h2>
-            <div className={`admin-orders-${title.toLowerCase().replace(/\s/g, '-')}`}>
+            <AdminNavBar/>
+            <div className="min-h-screen p-15">
+                {error && <p className="text-red-500">{error}</p>} {/* Display error message if any */}
                 {orders.length === 0 ? (
-                    <p className="text-gray-500">No {title.toLowerCase()}.</p>
+                    <p className="text-gray-600 pt-24">No orders found.</p> // ✅ Prevent crashing if no orders exist
                 ) : (
-                    orders.map(order => (
-                        <OrderCard
-                            key={order._id}
-                            order={order}
-                            statusText={statusTextMap[order.status]}
-                            showApproveButton={showApproveButton}
-                            showDeclineButton={showDeclineButton}
-                            onApprove={() => approveOrder(order._id)}
-                            onDecline={() => declineOrder(order._id)}
-                        />
-                    ))
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {orders.map(order => (
+                            <OrderCard key={order._id} order={order} />
+                        ))}
+                    </div>
                 )}
             </div>
         </>
     );
+}
 
-    return (
-        <>
-            <AdminNavBar />
-            <div className="admin-orders container mx-auto px-4 py-6">
-                <h1 className="text-4xl font-bold mb-6">Manage Order Requests</h1>
-
-                {/* Order counters */}
-                <div className="flex gap-4 mb-8">
-                    <div className="bg-yellow-100 text-yellow-800 px-4 py-2 rounded shadow">
-                        Pending: {pendingOrders.length}
-                    </div>
-                    <div className="bg-green-100 text-green-800 px-4 py-2 rounded shadow">
-                        Confirmed: {confirmedOrders.length}
-                    </div>
-                    <div className="bg-red-100 text-red-800 px-4 py-2 rounded shadow">
-                        Cancelled: {cancelledOrders.length}
-                    </div>
-                </div>
-
-                <div className="space-y-8">
-                    {renderOrders(pendingOrders, 'Pending Orders', true, true)}
-                    {renderOrders(confirmedOrders, 'Confirmed Orders')}
-                    {renderOrders(cancelledOrders, 'Cancelled Orders')}
-                </div>
-            </div>
-        </>
-    );
-};
-
-export default AdminOrders;
+export default AdminOrdersPage;

@@ -35,11 +35,15 @@ module.exports = (app) => {
 
   // Transaction Routes
   app.post('/transactions', addTransaction);          // Add new transaction
-  app.put('/update-transaction-status', updateTransactionStatus); // Update transaction status (e.g. to 1)
+  app.put('//transactions/status', updateTransactionStatus); // ! Update transaction status (e.g. to 1)
   app.post('/transactions/cancel', cancelTransaction); // Cancel transaction (soft cancel, status=2)
-  app.delete('/cancel-order/:orderId', cancelOrder);
+  app.delete('/transactions/:orderId', cancelOrder); // ! cancel order
   app.get('/customer-orders/:userId', getCustomerOrder);
   app.get('/pending-transactions', getPendingTransactions);
+  app.put('/transactions/:transactionId/update', updateTransactionStatus); // ! update
+
+  // ! Admin Order Fulfillment Routes
+  app.get('/transactions/:email', controller.getTransactionsByUser);
 
   // Admin Order Fulfillment Routes
   app.get('/transactions', controller.getAllTransactions);
