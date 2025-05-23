@@ -53,9 +53,10 @@ const CheckoutPage = () => {
     console.log('Checkout products:', products); // ✅ Log product details
 
     try {
+        const token = localStorage.getItem("token");
         const res = await fetch('http://localhost:5000/transactions', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 products,
                 status: 0, 
