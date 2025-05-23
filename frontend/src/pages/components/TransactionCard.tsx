@@ -37,9 +37,10 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order }) => {
 
     const handleUpdateStatus = async (newStatus: number) => {
         try {
+            const token = localStorage.getItem("token");
             const res = await fetch(`http://localhost:5000/transactions/${order._id}/update`, {
                 method: "PUT",
-                headers: { "Content-Type": "application/json" },
+                headers: { 'Authorization': `Bearer ${token}`, "Content-Type": "application/json" },
                 body: JSON.stringify({ status: newStatus }),
             });
 

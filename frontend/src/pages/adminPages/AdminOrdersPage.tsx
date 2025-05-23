@@ -39,7 +39,14 @@ const AdminOrders: React.FC = () => {
 
     const fetchAllOrders = async () => {
         try {
-            const res = await fetch('http://localhost:5000/transactions');
+            const token = localStorage.getItem("token");
+            const res = await fetch('http://localhost:5000/transactions', {
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
             if (!res.ok) throw new Error('Failed to fetch orders');
             const data: Order[] = await res.json();
 
@@ -51,11 +58,12 @@ const AdminOrders: React.FC = () => {
         }
     };
 
+    const token = localStorage.getItem("token");
     const approveOrder = async (id: string) => {
         try {
             const res = await fetch('http://localhost:5000/update-transaction-status', {
                 method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
                 body: JSON.stringify({ transactionId: id, status: 1 }),
             });
             const result = await res.json();
@@ -72,9 +80,10 @@ const AdminOrders: React.FC = () => {
 
     const declineOrder = async (id: string) => {
         try {
+            const token = localStorage.getItem("token");
             const res = await fetch('http://localhost:5000/transactions/cancel', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
                 body: JSON.stringify({ transactionId: id }),
             });
             const result = await res.json();

@@ -39,7 +39,13 @@ const Shop = () => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await fetch('http://localhost:5000/products');
+        const token = localStorage.getItem("token");
+        const res = await fetch('http://localhost:5000/products', {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        });
         if (!res.ok) throw new Error('Failed to fetch products');
         const data: Product[] = await res.json();
         setProducts(data);
@@ -105,9 +111,10 @@ const Shop = () => {
     // Persist to backend
     const userId = localStorage.getItem('user');
     try {
+      const token = localStorage.getItem("token");
       const res = await fetch('http://localhost:5000/add-item', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           userId,
           productId: product._id,

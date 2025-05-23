@@ -40,10 +40,16 @@ const AccountManagement = () => {
             }
         }
 
+        const token = localStorage.getItem("token");
         const fetchUsers = async () => {
             try {
                 setLoading(true);
-                const res = await fetch("http://localhost:5000/find-all");
+                const res = await fetch("http://localhost:5000/find-all", {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
                 
                 if (!res.ok) {
                     throw new Error(`HTTP error! status: ${res.status}`);
@@ -73,8 +79,10 @@ const AccountManagement = () => {
         }
 
         try {
+            const token = localStorage.getItem("token");
             const res = await fetch(`http://localhost:5000/delete/${userId}`, {
                 method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
             });
 
             if (!res.ok) throw new Error('Failed to delete user');
@@ -94,9 +102,10 @@ const AccountManagement = () => {
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
         try {
+            const token = localStorage.getItem("token");
             const res = await fetch('http://localhost:5000/add-admin', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
                 body: JSON.stringify(form),
             });
             const data = await res.json();

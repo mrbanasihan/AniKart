@@ -9,16 +9,22 @@ const {
   getCustomerOrder,
   getPendingTransactions,
 } = require('./controllers/transactionController');
+const { authenticateToken, checkAdmin, checkCustomer } = require('./auth');
 
 module.exports = (app) => {
 
   // CORS headers
   app.use((req, res, next) => {
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Credentials', 'true');
-    res.setHeader('Access-Control-Allow-Methods', 'GET,HEAD,OPTIONS,POST,PUT,DELETE');
-    res.setHeader('Access-Control-Allow-Headers', 'Origin,Accept, X-Requested-With, Content-Type, Access-Control-Request-Method, Access-Control-Request-Headers');
+    res.header('Access-Control-Allow-Origin', '*');
+    res.header('Access-Control-Allow-Credentials', 'true');
+    res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
     express.json();
+
+    // Handle preflight requests
+    if (req.method === 'OPTIONS') {
+      return res.sendStatus(200);
+    }
     next();
   });
 
@@ -28,41 +34,41 @@ module.exports = (app) => {
 
   // Product Routes
   // Supports ?sort=<name|type|price|quantity>&order=<asc|desc>
-  app.get('/products', controller.getAllProducts); // Get all products
-  app.post('/products', controller.addProduct); // Add a product
-  app.put('/products/:id', controller.updateProduct); // Update a product
-  app.delete('/products/:id', controller.deleteProduct); // ! Delete a product
+  app.get('/products', authenticateToken, controller.getAllProducts); // Get all products
+  app.post('/products', authenticateToken, checkAdmin, controller.addProduct); // Add a product
+  app.put('/products/:id', authenticateToken, checkAdmin, controller.updateProduct); // Update a product
+  app.delete('/products/:id', authenticateToken, checkAdmin, controller.deleteProduct); // ! Delete a product
 
   // Transaction Routes
-  app.post('/transactions', addTransaction);          // Add new transaction
-  app.put('/update-transaction-status', updateTransactionStatus); // Update transaction status (e.g. to 1)
-  app.post('/transactions/cancel', cancelTransaction); // Cancel transaction (soft cancel, status=2)
-  app.delete('/cancel-order/:orderId', cancelOrder);
-  app.get('/customer-orders/:userId', getCustomerOrder);
-  app.get('/pending-transactions', getPendingTransactions);
+  app.post('/transactions', authenticateToken, addTransaction);          // Add new transaction
+  app.put('/update-transaction-status', authenticateToken, updateTransactionStatus); // Update transaction status (e.g. to 1)
+  app.post('/transactions/cancel', authenticateToken, cancelTransaction); // Cancel transaction (soft cancel, status=2)
+  app.delete('/cancel-order/:orderId', authenticateToken, cancelOrder);
+  app.get('/customer-orders/:userId', authenticateToken, getCustomerOrder);
+  app.get('/pending-transactions', authenticateToken, getPendingTransactions);
 
   // Admin Order Fulfillment Routes
-  app.get('/transactions', controller.getAllTransactions);
+  app.get('/transactions', authenticateToken, controller.getAllTransactions);
 
   // Add the route to get all customers
-  app.get('/find-all', controller.findAll);
-  app.get('/customers', controller.getAllCustomers);
-  app.delete('/delete/:id', controller.deleteUser);
-  app.post('/add-admin', controller.addAdmin);
+  app.get('/find-all', authenticateToken, checkAdmin, controller.findAll);
+  app.get('/customers', authenticateToken, checkAdmin, controller.getAllCustomers);
+  app.delete('/delete/:id', authenticateToken, checkAdmin, controller.deleteUser);
+  app.post('/add-admin', authenticateToken, checkAdmin, controller.addAdmin);
 
-  app.get('/list-cartItems', controller.getCartItems);
-  app.post('/add-item', controller.addItemToCart);
-  app.delete('/delete-item', controller.deleteItemFromCart);
-  app.get('/countall-items', controller.countItemsInCart);
-  app.get('/total-price', controller.getTotalPrice);
+  app.get('/list-cartItems', authenticateToken, controller.getCartItems);
+  app.post('/add-item', authenticateToken, controller.addItemToCart);
+  app.delete('/delete-item', authenticateToken, controller.deleteItemFromCart);
+  app.get('/countall-items', authenticateToken, controller.countItemsInCart);
+  app.get('/total-price', authenticateToken, controller.getTotalPrice);
 
   // Sales Report
-  app.get('/sales', controller.salesSummary);
-  app.get('/best-selling', controller.getBestSelling);
-  app.get('/sales/weekly', controller.getWeeklySales);
-  app.get('/sales/monthly', controller.getMonthlySales);
-  app.get('/sales/annual', controller.getAnnualSales);
+  app.get('/sales', authenticateToken, checkAdmin, controller.salesSummary);
+  app.get('/best-selling', authenticateToken, checkAdmin, controller.getBestSelling);
+  app.get('/sales/weekly', authenticateToken, checkAdmin, controller.getWeeklySales);
+  app.get('/sales/monthly', authenticateToken, checkAdmin, controller.getMonthlySales);
+  app.get('/sales/annual', authenticateToken, checkAdmin, controller.getAnnualSales);
 
 
-  app.post('/create-fixed-admin', controller.createFixedAdmin);
+  app.post('/create-fixed-admin', authenticateToken, controller.createFixedAdmin);
 };

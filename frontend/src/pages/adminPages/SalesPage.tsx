@@ -79,7 +79,7 @@ const SalesPage = () => {
     const fetchAllData = async () => {
       try {
         setLoading(prev => ({ ...prev, sales: true, transactions: true, best: true, weekly: true, monthly: true, annual: true }));
-        
+        const token = localStorage.getItem("token");
         const [
           salesRes, 
           transactionsRes, 
@@ -88,12 +88,42 @@ const SalesPage = () => {
           monthlyRes,
           annualRes
         ] = await Promise.all([
-          fetch("http://localhost:5000/sales"),
-          fetch("http://localhost:5000/transactions"),
-          fetch("http://localhost:5000/best-selling"),
-          fetch("http://localhost:5000/sales/weekly"),
-          fetch("http://localhost:5000/sales/monthly"),
-          fetch("http://localhost:5000/sales/annual")
+          fetch("http://localhost:5000/sales", {
+              headers: {
+                  'Authorization': `Bearer ${token}`,
+                  'Content-Type': 'application/json'
+              }
+          }),
+          fetch("http://localhost:5000/transactions",  {
+              headers: {
+                  'Authorization': `Bearer ${token}`,
+                  'Content-Type': 'application/json'
+              }
+          }),
+          fetch("http://localhost:5000/best-selling",  {
+              headers: {
+                  'Authorization': `Bearer ${token}`,
+                  'Content-Type': 'application/json'
+              }
+          }),
+          fetch("http://localhost:5000/sales/weekly",  {
+              headers: {
+                  'Authorization': `Bearer ${token}`,
+                  'Content-Type': 'application/json'
+              }
+          }),
+          fetch("http://localhost:5000/sales/monthly",  {
+              headers: {
+                  'Authorization': `Bearer ${token}`,
+                  'Content-Type': 'application/json'
+              }
+          }),
+          fetch("http://localhost:5000/sales/annual",  {
+              headers: {
+                  'Authorization': `Bearer ${token}`,
+                  'Content-Type': 'application/json'
+              }
+          })
         ]);
 
         if (!salesRes.ok) throw new Error("Failed to fetch sales");

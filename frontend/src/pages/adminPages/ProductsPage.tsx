@@ -33,10 +33,23 @@ const ProductsPage = () => {
   useEffect(() => { 
     const fetchProducts = async () => {
       try {
-        const res = await fetch('http://localhost:5000/products');
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+          throw new Error('No authentication token found');
+        }
+
+        const res = await fetch('http://localhost:5000/products', {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+        });
         
         // Check if the response is successful
         if (!res.ok) {
+          localStorage.removeItem("token");
+          localStorage.removeItem("userType");
           throw new Error('Failed to fetch products');
         }
 
