@@ -106,20 +106,26 @@ exports.cancelOrder = async (req, res) => {
 // Update transaction status
 exports.updateTransactionStatus = async (req, res) => {
     try {
-        const { transactionId } = req.params; 
-        const { status } = req.body; 
+        const { id } = req.params;
+        const { status } = req.body;
+
+        console.log(`Received update request for ID: ${id}`);
+        console.log(`Updating to status: ${status}`);
 
         if (![0, 1, 2].includes(status)) {
             return res.status(400).json({ success: false, message: "Invalid status value" });
         }
 
         const updatedTransaction = await Transaction.findByIdAndUpdate(
-            transactionId,
+            id,
             { status },
             { new: true }
         );
 
+        console.log(`Updated transaction: ${JSON.stringify(updatedTransaction)}`);
+
         if (!updatedTransaction) {
+            console.log(`Transaction not found for ID: ${id}`);
             return res.status(404).json({ success: false, message: "Transaction not found" });
         }
 

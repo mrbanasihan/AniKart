@@ -37,6 +37,7 @@ const AdminOrders: React.FC = () => {
         fetchAllOrders();
     }, []);
 
+    const token = localStorage.getItem("token");
     const fetchAllOrders = async () => {
         try {
             const token = localStorage.getItem("token");
@@ -58,15 +59,23 @@ const AdminOrders: React.FC = () => {
         }
     };
 
-    const token = localStorage.getItem("token");
     const approveOrder = async (id: string) => {
         try {
-            const res = await fetch('http://localhost:5000/update-transaction-status', {
+            const res = await fetch(`http://localhost:5000/update-transaction-status/${id}`, {
                 method: 'PUT',
                 headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-                body: JSON.stringify({ transactionId: id, status: 1 }),
+                body: JSON.stringify({ status: 1 }),
             });
+
+            if (!res.ok) {
+                const errorResponse = await res.json().catch(() => ({}));
+                console.error('Server responded with error:', errorResponse);
+                throw new Error(errorResponse.message || `HTTP error! status: ${res.status}`);
+            }
+
             const result = await res.json();
+            console.log('Approval result:', result); 
+            
             if (result.success) {
                 alert('Order approved');
                 fetchAllOrders();
