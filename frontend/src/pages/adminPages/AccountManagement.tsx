@@ -9,6 +9,7 @@ interface User {
     email: string;
     userType: string;
     profile: string;
+    isSuspended: boolean;
 }
 
 const AccountManagement = () => {
@@ -17,7 +18,8 @@ const AccountManagement = () => {
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
     const [showModal, setShowModal] = useState(false);
-
+    const [suspendError, setSuspendError] = useState<string | null>(null);
+    
     const [form, setForm] = useState<Omit<User, '_id'> & { password: string }>({
         firstName: '',
         middleName: '',
@@ -25,16 +27,15 @@ const AccountManagement = () => {
         email: '',
         password: '',
         userType: 'admin',
-        profile: ''
+        profile: '',
+        isSuspended: false
     });
 
     useEffect(() => {
-        const storedUser = localStorage.getItem("user");
-        if (storedUser) {
+        const userId = localStorage.getItem("userId");
+        if (userId) {
             try {
-                const user = JSON.parse(storedUser);
-                console.log("Loaded current user:", user);
-                setCurrentUserId(user._id ?? user.userId);
+                setCurrentUserId(userId);
             } catch (err) {
                 console.error("Error parsing user data:", err);
             }
@@ -95,6 +96,40 @@ const AccountManagement = () => {
         }
     };
 
+    const suspendUser = async (userId: string) => {
+        if (String(userId) === String(currentUserId)) {
+            alert("You cannot suspend your own account.");
+            return;
+        }
+
+        try {
+            setSuspendError(null);
+            const token = localStorage.getItem("token");
+            const res = await fetch(`http://localhost:5000/suspend/${userId}`, {
+                method: 'PUT',
+                headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+            });
+
+            if (!res.ok) {
+                const errorData = await res.json();
+                throw new Error(errorData.message || 'Failed to suspend user');
+            }
+
+            const data = await res.json();
+
+            setUsers(prevUsers => 
+                prevUsers.map(user => 
+                    user._id === userId 
+                    ? { ...user, isSuspended: !user.isSuspended } 
+                    : user
+                )
+            );
+        } catch (err) {
+            console.error(err);
+            setError(err instanceof Error ? err.message : "Failed to suspend user");
+        }
+    };
+
     const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
         setForm({ ...form, [e.target.name]: e.target.value });
     };
@@ -118,7 +153,8 @@ const AccountManagement = () => {
                     email: '',
                     password: '',
                     userType: 'admin',
-                    profile: ''
+                    profile: '',
+                    isSuspended: false
                 });
                 window.location.reload();
             } else {
@@ -135,25 +171,6 @@ const AccountManagement = () => {
                 <div className="max-w-6xl mx-auto text-center py-20">
                     <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-orange-500 mx-auto"></div>
                     <p className="mt-4 text-gray-600">Loading users...</p>
-                </div>
-            </div>
-        );
-    }
-
-    if (error) {
-        return (
-            <div className="pt-20 px-6 pb-12">
-                <div className="max-w-6xl mx-auto">
-                    <div className="bg-red-100 border-l-4 border-red-500 text-red-700 p-4" role="alert">
-                        <p className="font-bold">Error</p>
-                        <p>{error}</p>
-                        <button 
-                            onClick={() => setError(null)}
-                            className="mt-2 px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600"
-                        >
-                            Try Again
-                        </button>
-                    </div>
                 </div>
             </div>
         );
@@ -213,13 +230,25 @@ const AccountManagement = () => {
                                                     Current User
                                                 </span>
                                             ) : (
-                                                <button
-                                                    onClick={() => deleteUser(user._id)}
-                                                    className="text-red-500 hover:text-red-700 px-3 py-1 rounded text-sm transition-colors flex items-center gap-1"
-                                                >
-                                                    🗑 Delete
-                                                </button>
-                                            )}
+                                                <div className="flex flex-row gap-2"> 
+                                                    <button
+                                                        onClick={() => suspendUser(user._id)}
+                                                        className={`${
+                                                            user.isSuspended 
+                                                            ? "bg-green-500 hover:bg-green-600 text-white" 
+                                                            : "bg-red-500 hover:bg-red-600 text-white"
+                                                        } px-3 py-1 rounded text-sm transition-colors flex items-center gap-1`}
+                                                    >
+                                                        {user.isSuspended ? "▶ Unsuspend" : "⏸ Suspend"}
+                                                    </button>
+                                                    <button
+                                                        onClick={() => deleteUser(user._id)}
+                                                        className="text-red-500 hover:text-red-700 px-3 py-1 rounded text-sm transition-colors flex items-center gap-1"
+                                                    >
+                                                        🗑 Delete
+                                                    </button>
+                                                </div>
+                                                )}
                                         </div>
                                     ))}
                                 </div>

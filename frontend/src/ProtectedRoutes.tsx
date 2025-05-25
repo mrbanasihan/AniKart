@@ -3,8 +3,10 @@ import { Navigate, Outlet } from 'react-router-dom';
 
 interface Auth {
     isAuthenticated: boolean;
-    userType: 'admin' | 'customer' | null
-    login: (token: string, userType: 'admin' | 'customer') => void;
+    userType: 'admin' | 'customer' | null;
+    userId: string | null;
+    email: string | null;
+    login: (token: string, userType: 'admin' | 'customer', userId: string, email: string) => void;
     logout: () => void;
 }
 
@@ -14,28 +16,48 @@ export const AuthProvider = ({ children } : { children: JSX.Element }) => {
     const [authState, setAuthState] = useState(() => {
         const token = localStorage.getItem('token');
         const userType = localStorage.getItem('userType') as 'admin' | 'customer' | null;
+        const userId = localStorage.getItem('userId');
+        const email = localStorage.getItem('email');
         return {
             isAuthenticated: !!token,
             userType: userType,
+            userId,
+            email,
         };
     });
 
-    const login = (token: string, userType: 'admin' | 'customer') => {
+    const login = (token: string, userType: 'admin' | 'customer', userId: string, email: string) => {
         localStorage.setItem('token', token);
         localStorage.setItem('userType', userType);
-        setAuthState({isAuthenticated: true, userType: userType});
+        localStorage.setItem('userId', userId);
+        localStorage.setItem('email', email);
+        setAuthState({
+            isAuthenticated: true, 
+            userType: userType,
+            userId,
+            email,
+        });
     };
 
     const logout = () => {
         localStorage.removeItem('token');
-        localStorage.removeItem('userType'); 
-        setAuthState({isAuthenticated: false, userType: null});
+        localStorage.removeItem('userType');
+        localStorage.removeItem('userId'); 
+        localStorage.removeItem('email');  
+        setAuthState({
+            isAuthenticated: false, 
+            userType: null,
+            userId: null,
+            email: null,
+        });
     };
 
     return (
         <AuthContext.Provider value={{ 
             isAuthenticated: authState.isAuthenticated,
             userType: authState.userType, 
+            userId: authState.userId,
+            email: authState.email,
             login, 
             logout 
         }}>
