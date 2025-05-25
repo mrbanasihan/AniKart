@@ -7,7 +7,8 @@ const userSchema = new mongoose.Schema({
   email: { type: String, required: true, unique: true }, // Email is required and must be unique
   password: { type: String, required: true }, // Password is required
   userType: { type: String, default: 'customer' }, // User type defaults to 'customer'
-  transactions: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Transaction' }]  //ref to transaction made
+  transactions: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Transaction' }],  //ref to transaction made
+  isSuspended: { type: Boolean, default: false},
 }, {
   collection: 'users' // force the collection name to 'users'
 });

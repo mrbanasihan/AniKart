@@ -50,11 +50,12 @@ module.exports = (app) => {
   // Admin Order Fulfillment Routes
   app.get('/transactions', authenticateToken, controller.getAllTransactions);
 
-  // Add the route to get all customers
+  // Customer Management
   app.get('/find-all', authenticateToken, checkAdmin, controller.findAll);
   app.get('/customers', authenticateToken, checkAdmin, controller.getAllCustomers);
   app.delete('/delete/:id', authenticateToken, checkAdmin, controller.deleteUser);
   app.post('/add-admin', authenticateToken, checkAdmin, controller.addAdmin);
+  app.put('/suspend/:id', authenticateToken, checkAdmin, controller.suspendUser);
 
   app.get('/list-cartItems', authenticateToken, controller.getCartItems);
   app.post('/add-item', authenticateToken, controller.addItemToCart);
