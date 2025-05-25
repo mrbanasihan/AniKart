@@ -36,11 +36,11 @@ const Signup = () => {
 
       const data = await res.json();
 
-      if (!data.token || !data.userType) {
+      if (!data.token || !data.userType || !data.userId || !data.email) {
         throw new Error('Invalid server response');
       }
 
-      login(data.token, data.userType);
+      login(data.token, data.userType, data.userId, data.email);
       navigate('/shop', { replace: true });
 
     } catch (error: any) {

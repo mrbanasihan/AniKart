@@ -28,12 +28,13 @@ const CheckoutPage = () => {
     );
 
     const handleConfirmOrder = async () => {
-    const userId = localStorage.getItem('user');
+    const userId = localStorage.getItem('userId');
     const email = localStorage.getItem('email');
+    const token = localStorage.getItem("token");
 
     console.log('User info:', { userId, email });
 
-    if (!userId || !email || cart.length === 0) {
+    if (!userId || !email || !token || cart.length === 0) {
         alert('Missing user information or cart is empty.');
         return;
     }

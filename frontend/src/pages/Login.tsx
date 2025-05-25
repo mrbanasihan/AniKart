@@ -30,11 +30,11 @@ const Login = () => {
         throw new Error(data.error || 'Login failed');
       }
 
-      if (!data.token || !data.user?.userType) {
+      if (!data.token || !data.user?.userType || !data.user?.userId || !data.user?.email) {
         throw new Error('Invalid server response');
       }
 
-      login(data.token, data.user?.userType);
+      login(data.token, data.user.userType, data.user.userId, data.user.email);
 
       if (data.user.userType === 'customer') {
         navigate('/shop');
