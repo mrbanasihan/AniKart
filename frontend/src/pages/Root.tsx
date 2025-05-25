@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import Footer from "./components/Footer";
+import LandingNavBar from "./components/LandingNavBar";
 
 // This component serves as the root page of the application
 export default function Root() {
@@ -7,6 +8,7 @@ export default function Root() {
 
     return (
         <> 
+            <LandingNavBar/>
             <div className="customer-home flex flex-col justify-center items-center h-screen">
                 <div className="customer-home-content text-center py-10">
                     <h2 className="text-12xl font-bold text-green-600">AniKart</h2> {/* Main heading */}

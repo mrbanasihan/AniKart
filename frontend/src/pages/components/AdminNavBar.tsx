@@ -17,8 +17,8 @@ const AdminNavBar = () => {
 
     const getLinkClass = (path: string) =>
         currentPath === path
-            ? "underline font-bold text-[#FFC34C]"
-            : "hover:underline text-[#FFC34C]";
+            ? "text-l underline font-bold text-[#FFC34C]"
+            : "text-l hover:underline text-[#FFC34C]";
 
     return (
         <nav className="fixed w-full z-20 top-0 start-0">
@@ -27,9 +27,9 @@ const AdminNavBar = () => {
                     <img
                         src="/logo.png"
                         alt="AniKart Logo"
-                        className="h-10 w-10 object-contain"
+                        className="w-10 h-10 rounded-full"
                     />
-                    <h1 className="text-xl font-bold">AniKart</h1>
+                    <h1 className="text-2xl text-white font-extrabold tracking-wide">AniKart</h1>
                 </div>
 
                 <div className="flex gap-6">
