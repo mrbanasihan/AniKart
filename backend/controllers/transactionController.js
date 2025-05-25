@@ -12,6 +12,17 @@ exports.addTransaction = async (req, res) => {
       return res.status(400).json({ success: false, message: 'User ID is required' });
     }
 
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+    if (user.isSuspended) {
+      return res.status(403).json({ 
+        success: false, 
+        message: 'Account suspended. Cannot perform transactions.' 
+      });
+    }
+
     // Fetch product details for each product in the transaction
     const productsWithDetails = await Promise.all(products.map(async (product) => {
       const prod = await Product.findById(product.productId).lean();

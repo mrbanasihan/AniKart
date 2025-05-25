@@ -70,6 +70,16 @@ const CheckoutPage = () => {
 
         const data = await res.json();
 
+        if (!res.ok) {
+            if (res.status === 403) {
+                // Handle suspended account
+                alert('Your account is suspended. Please contact support.');
+                // Optionally redirect or show suspension message
+                return;
+            }
+            throw new Error(data.message || 'Failed to add transaction');
+        }
+
         if (res.ok && data.success) {
             alert('Order placed successfully!');
             localStorage.removeItem('cart');  
