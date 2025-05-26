@@ -8,19 +8,48 @@ Jamolod, Phea Marie <br/>
 **Section:** C-4L <br/>
 
 ## Project Features
-1. Login
-2. Signup
-3. Admin
-    a. Accounts
-    b. Catalog
-    c. Sales
-    d. Orders
-4. Customer
-    a. Shop
-    b. Checkout
+1. User Authentication
+    a. Log In
+       - Customers: Register with email on the sign-up page
+       - DA Administrators:  Already have an existing account
+    b. Sign up
+       - Accounts made are automatically customers
+    c. Admin Credentials
+       - email: admin.official@da.gov.ph
+       - password: P@ssword123
+    d. Protected Routes
+       - Routes differ depending on role
+    e. Log out
+2. Administrator
+    a. Accounts (User Management)
+       - View all registered users and the total number
+       - Suspended user will not be able to make a transaction
+       - Deleted user will be deleted from the database
+    b. Product Catalog
+       - View the list of products
+       - CRUD operations for agricultural products
+       - Dynamic sorting (name, type, price, quantity)
     c. Orders
-    
-
+       - View all order transactions (pending/completed/canceled)
+       - Can approve or decline a transaction here
+    d. Sales
+       - View overall income, total number of transactions, and the best-selling product
+       - Income per product
+       - 10 recent transactions
+       - Time-based filtering of sales report (weekly/monthly/annual)
+3. Customer
+    a. Shop
+       - Filterable product listings
+       - Dynamic sorting (name, type, price, quantity)
+       - Can add to cart
+       - Persistent shopping cart
+       - Real-time quantity/price calculations
+    b. Checkout
+       - COD-only transactions
+       - Confirming will result in adding the transaction
+    c. Orders
+       - Can cancel the order when the admin hasn't confirmed it yet
+       - Can view previous transactions
 
 ## User Guidelines
 
