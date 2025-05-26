@@ -486,7 +486,7 @@ exports.getAllTransactions = async (req, res) => {
 
 exports.salesSummary = async (req, res) => {
   try {
-    const transactions = await Transaction.find().populate('products.productId'); // populate inside products array
+    const transactions = await Transaction.find({ status: 1 }).populate('products.productId'); // populate inside products array
 
     const salesSummary = {};
     let totalIncome = 0;
@@ -527,7 +527,7 @@ exports.salesSummary = async (req, res) => {
 
 exports.getBestSelling = async (req, res) => {
   try {
-    const transactions = await Transaction.find().populate('products.productId');
+    const transactions = await Transaction.find({ status: 1 }).populate('products.productId');
     const productSales = {};
 
     transactions.forEach(transaction => {
@@ -569,7 +569,10 @@ exports.getWeeklySales = async (req, res) => {
     const startDate = new Date();
     startDate.setDate(endDate.getDate() - 7);
 
-    const transactions = await Transaction.find({date: { $gte: startDate, $lte: endDate }}).populate('products.productId');
+    const transactions = await Transaction.find({
+      date: { $gte: startDate, $lte: endDate }, 
+      status: 1
+    }).populate('products.productId');
 
     // Initialize with all 7 days
     const daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -632,7 +635,8 @@ exports.getMonthlySales = async (req, res) => {
 
     // Get transactions for current month
     const transactions = await Transaction.find({
-      date: { $gte: startDate, $lte: endDate }
+      date: { $gte: startDate, $lte: endDate },
+      status: 1 
     }).populate('products.productId');
 
     // Group by week
@@ -694,7 +698,8 @@ exports.getAnnualSales = async (req, res) => {
 
     // Get transactions for current year
     const transactions = await Transaction.find({
-      date: { $gte: startDate, $lte: endDate }
+      date: { $gte: startDate, $lte: endDate },
+      status: 1 
     }).populate('products.productId');
 
     // Group by month
