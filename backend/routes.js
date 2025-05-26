@@ -41,7 +41,7 @@ module.exports = (app) => {
 
   // Transaction Routes
   app.post('/transactions', authenticateToken, addTransaction);          // Add new transaction
-  app.put('/update-transaction-status', authenticateToken, updateTransactionStatus); // Update transaction status (e.g. to 1)
+  app.put('/update-transaction-status/:id', authenticateToken, updateTransactionStatus); // Update transaction status (e.g. to 1)
   app.post('/transactions/cancel', authenticateToken, cancelTransaction); // Cancel transaction (soft cancel, status=2)
   app.delete('/cancel-order/:orderId', authenticateToken, cancelOrder);
   app.get('/customer-orders/:userId', authenticateToken, getCustomerOrder);

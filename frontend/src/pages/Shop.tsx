@@ -156,7 +156,7 @@ const Shop = () => {
   });
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
+    <div className="min-h-screen flex flex-col bg-gray-50 pt-16">
       <CustomerNavBar />
 
       <main className="flex flex-grow p-6 space-x-6 max-w-7xl mx-auto">
