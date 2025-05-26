@@ -17,6 +17,7 @@ interface Order {
     email: string;
     dateOrdered: string;
     time: string;
+    date?: string;
 }
 
 interface OrderCardProps {
@@ -61,7 +62,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order }) => {
         <div className="bg-white shadow-lg rounded-xl p-6 mb-6 border border-gray-200">
             <div className="mb-4">
                 <h2 className="text-xl font-bold text-gray-800">Transaction ID: {order._id}</h2>
-                <p className="text-sm text-gray-500">Date: {order.dateOrdered ? new Date(order.dateOrdered).toLocaleDateString() : 'N/A'} | Time: {order.time || 'N/A'}</p>
+                <p className="text-sm text-gray-500">Date: {(order.date || order.dateOrdered) ? new Date(order.date || order.dateOrdered).toLocaleDateString() : 'N/A'} | Time: {order.time || 'N/A'}</p>
                 <p className="text-sm text-gray-500">Status: 
                     <span className={`font-semibold ml-2 ${
                         order.status === 1 ? "text-green-600" : 
