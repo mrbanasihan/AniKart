@@ -221,23 +221,27 @@ exports.suspendUser = async (req, res) => {
 }
 
 /// PRODUCT MANAGEMENT ///
-
-// Get all products (with sorting)
+// Get all products (with sorting and optional type filtering)
 exports.getAllProducts = async (req, res) => {
-  // Read sort field and order from query params
-  const { sort = 'name', order = 'asc' } = req.query;
+  const { sort = 'name', order = 'asc', type } = req.query;
+
   // Build Mongoose sort object
   const sortOptions = {};
   const orderVal = order === 'asc' ? 1 : -1;
-  // Only allow sorting by these fields
   if (['name', 'type', 'price', 'quantity'].includes(sort)) {
     sortOptions[sort] = orderVal;
   } else {
     sortOptions['name'] = 1;
   }
 
+  // Build filter if type is specified
+  const filter = {};
+  if (type === '1' || type === '2') {
+    filter.type = parseInt(type); // ensure numeric type
+  }
+
   try {
-    const products = await Product.find().sort(sortOptions);
+    const products = await Product.find(filter).sort(sortOptions);
     res.json(products);
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch products' });
