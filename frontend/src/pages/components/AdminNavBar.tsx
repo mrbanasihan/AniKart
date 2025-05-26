@@ -13,21 +13,21 @@ const AdminNavBar = () => {
     const handleLogout = () => {
         logout();
         navigate('/signin');
-    }
+    };
 
     const getLinkClass = (path: string) =>
         currentPath === path
-            ? "text-l underline font-bold text-[#FFC34C]"
-            : "text-l hover:underline text-[#FFC34C]";
+            ? "relative text-lg font-bold text-[#FFC34C] after:absolute after:left-0 after:-bottom-1 after:w-full after:h-[2px] after:bg-[#FFC34C]"
+            : "relative group text-lg text-white hover:text-[#FFC34C] transition-colors after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-[2px] after:bg-[#FFC34C] after:w-0 group-hover:after:w-full after:transition-all after:duration-300";
 
     return (
         <nav className="fixed w-full z-20 top-0 start-0">
-            <div className="flex items-center justify-between px-6 py-5 bg-gradient-to-r from-[#094d48] to-[#4B985C]">
-                <div className="flex items-center space-x-3">
+            <div className="h-[72px] flex items-center justify-between px-6 bg-gradient-to-r from-[#094d48] to-[#4B985C]">
+                <div className="flex items-center gap-x-4">
                     <img
                         src="/logo.png"
                         alt="AniKart Logo"
-                        className="w-10 h-10 rounded-full"
+                        className="w-16 h-16 rounded-full"
                     />
                     <h1 className="text-2xl text-white font-extrabold tracking-wide">AniKart</h1>
                 </div>

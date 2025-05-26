@@ -5,11 +5,11 @@ const LandingNavBar = () => {
 
   return (
     <nav className="fixed top-0 left-0 w-full z-30 bg-gradient-to-r from-[#094d48] to-[#4B985C] px-6 py-5 flex items-center justify-between">
-      <div className="flex items-center space-x-3">
+      <div className="flex items-center space-x-3 overflow-hidden h-10">
         <img
           src="/logo.png"
           alt="AniKart Logo"
-          className="w-10 h-10 rounded-full"
+          className="w-16 h-16 -ml-2 -mt-2"
         />
         <h1 className="text-2xl text-white font-extrabold tracking-wide">
           AniKart
@@ -34,3 +34,4 @@ const LandingNavBar = () => {
 };
 
 export default LandingNavBar;
+
