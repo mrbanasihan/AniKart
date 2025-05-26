@@ -7,6 +7,8 @@ Esquivel, Yzza Veah <br/>
 Jamolod, Phea Marie <br/>
 **Section:** C-4L <br/>
 
+## Features
+
 ### 1. User Authentication
 - **Log In**
   - Customers: Register with email on the sign-up page
