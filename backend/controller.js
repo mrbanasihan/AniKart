@@ -182,14 +182,6 @@ exports.deleteUser = async (req, res) => {
 }
 
 exports.createFixedAdmin = async (req, res) => {
-    const adminUser   = {
-        firstName: "Admin",
-        lastName: "User ",
-        email: "admin@gmail.com",
-        password: "adminpass", // This should be hashed
-        userType: "admin"
-    };
-
     try {
         // Check if the admin user already exists
         const existingAdmin = await User.findOne({ email: adminUser .email });
