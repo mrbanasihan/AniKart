@@ -4,7 +4,7 @@ const LandingNavBar = () => {
   const navigate = useNavigate();
 
   return (
-    <nav className="fixed top-0 left-0 w-full z-30 bg-gradient-to-r from-[#85C559] to-[#4B985C] px-6 py-5 flex items-center justify-between">
+    <nav className="fixed top-0 left-0 w-full z-30 bg-gradient-to-r from-[#094d48] to-[#4B985C] px-6 py-5 flex items-center justify-between">
       <div className="flex items-center space-x-3">
         <img
           src="/logo.png"

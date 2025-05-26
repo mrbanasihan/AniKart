@@ -22,7 +22,7 @@ const AdminNavBar = () => {
 
     return (
         <nav className="fixed w-full z-20 top-0 start-0">
-            <div className="flex items-center justify-between px-6 py-5 bg-gradient-to-r from-[#85C559] to-[#4B985C]">
+            <div className="flex items-center justify-between px-6 py-5 bg-gradient-to-r from-[#094d48] to-[#4B985C]">
                 <div className="flex items-center space-x-3">
                     <img
                         src="/logo.png"
