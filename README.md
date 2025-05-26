@@ -7,6 +7,7 @@ Esquivel, Yzza Veah <br/>
 Jamolod, Phea Marie <br/>
 **Section:** C-4L <br/>
 
+
 ## Features
 
 ### 1. User Authentication
@@ -75,6 +76,7 @@ Jamolod, Phea Marie <br/>
   - View the user's transactions
   - Status tracking (pending/completed/cancelled)
 
+
 ## Usage Guidelines
 
 ### For Customers
@@ -129,6 +131,7 @@ Jamolod, Phea Marie <br/>
      - Revenue of each product
      - Total sales
 
+
 ## How to Run
 
 ### Prerequisites
@@ -148,6 +151,19 @@ Jamolod, Phea Marie <br/>
    - Go to the backend terminal, type 'node index.js'
    - Go to the frontend terminal, type 'npm run dev' 
 4. **Open the link from the frontend terminal and use the website**
+
+
+## Screenshots
+
+### Landing Page
+![Landing Page](./screenshots/landingpage.png)
+
+### Sign up
+![Sign up Page](./screenshots/signup.png)
+
+### Log in
+![Log in Page](./screenshots/login.png)
+
 
 ## References
 - https://www.geeksforgeeks.org/mongoose-populate-method/
