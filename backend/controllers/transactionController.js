@@ -116,6 +116,22 @@ exports.updateTransactionStatus = async (req, res) => {
             return res.status(400).json({ success: false, message: "Invalid status value" });
         }
 
+        const transaction = await Transaction.findById(id);
+        if (!transaction) {
+            console.log(`Transaction not found for ID: ${id}`);
+            return res.status(404).json({ success: false, message: "Transaction not found" });
+        }
+
+        // If status is being changed to declined (2), restore product quantities
+        if (status === 2) {
+            for (const product of transaction.products) {
+                await Product.findByIdAndUpdate(
+                    product.productId,
+                    { $inc: { quantity: product.quantity } }
+                );
+            }
+        }
+
         const updatedTransaction = await Transaction.findByIdAndUpdate(
             id,
             { status },
@@ -123,11 +139,6 @@ exports.updateTransactionStatus = async (req, res) => {
         );
 
         console.log(`Updated transaction: ${JSON.stringify(updatedTransaction)}`);
-
-        if (!updatedTransaction) {
-            console.log(`Transaction not found for ID: ${id}`);
-            return res.status(404).json({ success: false, message: "Transaction not found" });
-        }
 
         return res.status(200).json({ success: true, transaction: updatedTransaction });
     } catch (err) {
@@ -152,7 +163,7 @@ exports.cancelTransaction = async (req, res) => {
         for (const product of cancelledTransaction.products) {
             await Product.findByIdAndUpdate(
                 product.productId,
-                { $inc: { productQuantity: product.quantity } }
+                { $inc: { quantity: product.quantity } } // Correct field: quantity
             );
         }
 

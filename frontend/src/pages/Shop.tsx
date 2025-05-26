@@ -290,7 +290,7 @@ const Shop = () => {
                     </div>
                     <button
                       onClick={() => removeFromCart(item._id)}
-                      className="text-red-500 text-xl font-bold ml-2 hover:text-red-700 transition"
+                      className="text-red-500 text-[10px] font-bold ml-1 hover:text-red-700 transition px-0.5 py-0.5 rounded"
                       aria-label="Remove from cart"
                     >
                       &times;
