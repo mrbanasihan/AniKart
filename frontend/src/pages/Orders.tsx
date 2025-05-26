@@ -83,7 +83,7 @@ const Order = () => {
   return (
     <>
       <CustomerNavBar />
-      <div className="min-h-screen p-6">
+      <div className="min-h-screen p-6 pt-26">
         <h2 className="text-2xl font-bold text-gray-800 mb-4">Order Transaction</h2>
 
         {/* Counters */}
