@@ -101,8 +101,8 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order }) => {
                             <div>
                                 <p className="font-medium text-gray-800">{product.name}</p>
                                 <p className="text-sm text-gray-600">Quantity: {product.quantity}</p>
-                                <p className="text-sm text-gray-600">Price: ₱{product.price !== undefined ? product.price.toFixed(2) : '0.00'}</p>
-                                <p className="text-sm text-gray-800 font-semibold">Total: ₱{product.totalPrice?.toFixed(2)}</p>
+                                <p className="text-sm text-gray-600">Price per item: ₱{(product.totalPrice / product.quantity).toFixed(2)}</p>
+                                <p className="text-sm text-gray-800 font-semibold">Total: ₱{product.totalPrice.toFixed(2)}</p>
                             </div>
                         </div>
                     </div>
