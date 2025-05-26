@@ -164,6 +164,21 @@ Jamolod, Phea Marie <br/>
 ### Log in
 ![Log in Page](./screenshots/login.png)
 
+### Customer View
+
+#### Shop
+![Shop](./screenshots/shop.png)
+![Shop](./screenshots/shop1.png)
+
+#### Order Confirmation
+![Order Confirmation](./screenshots/orderconfirmation.png)
+![Order Confirmation](./screenshots/successfulordering.png)
+![Order Confirmation](./screenshots/unsuccessfulordering.png)
+
+#### User Orders
+![User Orders](./screenshots/userOrders.png)
+![User Orders](./screenshots/userOrders1.png)
+
 
 ## References
 - https://www.geeksforgeeks.org/mongoose-populate-method/
