@@ -20,6 +20,7 @@ const CustomerNavBar = () => {
             : "text-l text-white hover:text-[#FFC34C] transition-colors"
 
 
+
     return (
         <nav className="fixed w-full z-20 top-0 start-0">
             <div className="flex items-center justify-between px-6 py-5 bg-gradient-to-r from-[#85C559] to-[#4B985C]">
@@ -31,10 +32,10 @@ const CustomerNavBar = () => {
                     />
                     <h1 className="text-2xl text-white font-extrabold tracking-wide">AniKart</h1>
                 </div>
-                
+
                 <div className="flex gap-6">
-                    <a href="/shop" className={`${getLinkClass("/shop")} text-xl`}>Shop</a>
-                    <a href="/my-orders" className={`${getLinkClass("/my-orders")} text-xl`}>Order</a>
+                    <a href="/shop" className={getLinkClass("/shop")}>Shop</a>
+                    <a href="/my-orders" className={getLinkClass("/my-orders")}>Order</a>
                 </div>
 
                 <div className="relative">
