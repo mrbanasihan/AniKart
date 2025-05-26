@@ -143,11 +143,14 @@ const Shop = () => {
 
   const decrementQuantity = (id: string) => {
     const updatedCart = cart.map(item => {
-      if (item._id === id && item.cartQuantity > 1) {
+      if (item._id === id) {
+        if (item.cartQuantity <= 1) {
+          return null; // Return null to remove the item
+        }
         return { ...item, cartQuantity: item.cartQuantity - 1 };
       }
       return item;
-    }).filter(item => item.cartQuantity > 0);
+    }).filter(item => item !== null) as CartItem[]; // Filter out null items and type assert as CartItem[]
     saveCart(updatedCart);
   };
 
