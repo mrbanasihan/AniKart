@@ -8,46 +8,46 @@ Jamolod, Phea Marie <br/>
 **Section:** C-4L <br/>
 
 ## Project Features
-1. User Authentication
-    a. Log In
-       - Customers: Register with email on the sign-up page
-       - DA Administrators:  Already have an existing account
-    b. Sign up
-       - Accounts made are automatically customers
-    c. Admin Credentials
+1. User Authentication <br/>
+    a. Log In <br/>
+       - Customers: Register with email on the sign-up page 
+       - DA Administrators:  Already have an existing account 
+    b. Sign up <br/>
+       - Accounts made are automatically customers 
+    c. Admin Credentials <br/>
        - email: admin.official@da.gov.ph
        - password: P@ssword123
-    d. Protected Routes
+    d. Protected Routes <br/>
        - Routes differ depending on role
-    e. Log out
-2. Administrator
-    a. Accounts (User Management)
+    e. Log out <br/>
+2. Administrator <br/>
+    a. Accounts (User Management) <br/>
        - View all registered users and the total number
        - Suspended user will not be able to make a transaction
        - Deleted user will be deleted from the database
-    b. Product Catalog
+    b. Product Catalog <br/>
        - View the list of products
        - CRUD operations for agricultural products
        - Dynamic sorting (name, type, price, quantity)
-    c. Orders
+    c. Orders <br/>
        - View all order transactions (pending/completed/canceled)
        - Can approve or decline a transaction here
-    d. Sales
+    d. Sales <br/>
        - View overall income, total number of transactions, and the best-selling product
        - Income per product
        - 10 recent transactions
        - Time-based filtering of sales report (weekly/monthly/annual)
-3. Customer
-    a. Shop
+3. Customer <br/>
+    a. Shop <br/>
        - Filterable product listings
        - Dynamic sorting (name, type, price, quantity)
        - Can add to cart
        - Persistent shopping cart
        - Real-time quantity/price calculations
-    b. Checkout
+    b. Checkout <br/>
        - COD-only transactions
        - Confirming will result in adding the transaction
-    c. Orders
+    c. Orders <br/>
        - Can cancel the order when the admin hasn't confirmed it yet
        - Can view previous transactions
 
