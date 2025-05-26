@@ -164,13 +164,13 @@ Jamolod, Phea Marie <br/>
 
 ### Customer View
 #### Product Browsing
-| View | Description |
+| View | Preview |
 |------|-------------|
 | Shop Main Page | ![Shop](./screenshots/shop.png) |
 | Total price | ![Shop](./screenshots/shop1.png) |
 
 #### Order Management
-| View | Description |
+| View | Preview |
 |------|-------------|
 | Order Confirmation | ![Order Confirmation](./screenshots/orderconfirmation.png) |
 | Successful Order | ![Successful Order](./screenshots/successfulordering.png) |
@@ -180,14 +180,14 @@ Jamolod, Phea Marie <br/>
 
 ### Admin Dashboard
 #### Product Management
-| View | Description |
+| View | Preview |
 |------|-------------|
 | Product Catalog | ![Product Catalog](./screenshots/productCatalog.png) |
 | Add Product Form | ![Add Product](./screenshots/addProduct.png) |
 | Edit Product | ![Edit Product](./screenshots/editProduct.png) |
 
 #### User & Order Management
-| View | Description |
+| View | Preview |
 |------|-------------|
 | Order Transactions | ![Order Transactions](./screenshots/orderTransactions.png) |
 | User Accounts | ![Account Management](./screenshots/accounts.png) |
@@ -195,7 +195,7 @@ Jamolod, Phea Marie <br/>
 | Suspended Users | ![Suspended Accounts](./screenshots/suspended.png) |
 
 #### Sales Analytics
-| View | Description |
+| View | Preview |
 |------|-------------|
 | Sales Overview | ![Sales Dashboard](./screenshots/sales1.png) |
 | Recent Transactions | ![Recent Transactions](./screenshots/recentTransactions.png) |
