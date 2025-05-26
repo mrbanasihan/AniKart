@@ -7,49 +7,72 @@ Esquivel, Yzza Veah <br/>
 Jamolod, Phea Marie <br/>
 **Section:** C-4L <br/>
 
-## Project Features
-1. User Authentication <br/>
-    a. Log In <br/>
-       - Customers: Register with email on the sign-up page 
-       - DA Administrators:  Already have an existing account <br/>
-    b. Sign up <br/>
-       - Accounts made are automatically customers <br/>
-    c. Admin Credentials <br/>
-       - email: admin.official@da.gov.ph
-       - password: P@ssword123 <br/>
-    d. Protected Routes <br/>
-       - Routes differ depending on role <br/>
-    e. Log out <br/>
-2. Administrator <br/>
-    a. Accounts (User Management) <br/>
-       - View all registered users and the total number
-       - Suspended user will not be able to make a transaction
-       - Deleted user will be deleted from the database <br/>
-    b. Product Catalog <br/>
-       - View the list of products
-       - CRUD operations for agricultural products
-       - Dynamic sorting (name, type, price, quantity) <br/>
-    c. Orders <br/>
-       - View all order transactions (pending/completed/canceled)
-       - Can approve or decline a transaction here <br/>
-    d. Sales <br/>
-       - View overall income, total number of transactions, and the best-selling product
-       - Income per product
-       - 10 recent transactions
-       - Time-based filtering of sales report (weekly/monthly/annual) <br/>
-3. Customer <br/>
-    a. Shop <br/>
-       - Filterable product listings
-       - Dynamic sorting (name, type, price, quantity)
-       - Can add to cart
-       - Persistent shopping cart
-       - Real-time quantity/price calculations <br/>
-    b. Checkout <br/>
-       - COD-only transactions
-       - Confirming will result in adding the transaction <br/>
-    c. Orders <br/>
-       - Can cancel the order when the admin hasn't confirmed it yet
-       - Can view previous transactions
+### 1. User Authentication
+- **Log In**
+  - Customers: Register with email on the sign-up page
+  - DA Administrators: Already have an existing account
+- **Sign Up**
+  - All new accounts default to the customer role
+- **Admin Credentials**
+  - Email: `admin.official@da.gov.ph`
+  - Password: `P@ssword123`
+- **Protected Routes**
+  - Role-based access control (admin/customer views)
+- **Log Out**
+  - Secure session termination
+
+### 2. Administrator
+
+#### a. Accounts (User Management)
+- View all registered users with total count
+- **User Status Controls**:
+  - Suspend users (blocks transactions)
+  - Delete users (removes from database)
+
+#### b. Product Catalog
+- **Product Management**:
+  - View complete product list
+  - Create/Read/Update/Delete operations
+- **Sorting**:
+  - By name, type, price, or quantity
+  - Ascending/descending order
+
+#### c. Orders
+- **Transaction Oversight**:
+  - View all orders (pending/completed/canceled)
+  - Approve/decline transactions
+
+#### d. Sales Analytics
+- **Dashboard Overview**:
+  - Total income
+  - Total number of transactions
+  - Best-selling product
+- **Detailed Reports**:
+  - Income per product
+  - 10 most recent transactions
+  - Time-filtered reports (weekly/monthly/annual)
+
+### 3. Customer 
+
+#### a. Shop
+- **Products**:
+  - Filterable listings (type/price range)
+  - Sortable display (name/price/quantity)
+- **Cart Features**:
+  - Persistent between sessions
+  - Real-time price calculations
+
+#### b. Checkout
+- **Transaction Process**:
+  - COD-only payment system
+  - One-click order confirmation
+  - Automatic cart clearance post-purchase
+
+#### c. Orders
+- **Order Management**:
+  - Cancel unconfirmed orders
+  - View user's transactions
+  - Status tracking (pending/completed/cancelled)
 
 ## User Guidelines
 
