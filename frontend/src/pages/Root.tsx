@@ -10,7 +10,7 @@ export default function Root() {
       {/* Background image wrapper */}
       <div
         className="fixed inset-0 -z-10 bg-cover bg-center"
-        style={{ backgroundImage: "url('/landingpage_bg.png')" }}
+        style={{ backgroundImage: "url('/landingpage_finalbg.png')" }}
       />
 
       <LandingNavBar />
