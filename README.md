@@ -155,49 +155,51 @@ Jamolod, Phea Marie <br/>
 
 ## Screenshots
 
-### Landing Page
-![Landing Page](./screenshots/landingpage.png)
+### Authentication
+| Page | Preview |
+|------|---------|
+| **Landing Page** | ![Landing Page](./screenshots/landingpage.png) |
+| **User Registration** | ![Sign up Page](./screenshots/signup.png) |
+| **Login** | ![Log in Page](./screenshots/login.png) |
 
-### Sign up
-![Sign up Page](./screenshots/signup.png)
+### Customer Experience
+#### Product Browsing
+| View | Description |
+|------|-------------|
+| Shop Main Page | ![Shop](./screenshots/shop.png) |
+| Filtered Products | ![Shop](./screenshots/shop1.png) |
 
-### Log in
-![Log in Page](./screenshots/login.png)
+#### Order Management
+| View | Description |
+|------|-------------|
+| Order Confirmation | ![Order Confirmation](./screenshots/orderconfirmation.png) |
+| Successful Order | ![Successful Order](./screenshots/successfulordering.png) |
+| Failed Order | ![Unsuccessful Order](./screenshots/unsuccessfulordering.png) |
+| Order History | ![User Orders](./screenshots/userOrders.png) |
+| Detailed Order View | ![User Orders](./screenshots/userOrders1.png) |
 
-### Customer View
+### Admin Dashboard
+#### Product Management
+| View | Description |
+|------|-------------|
+| Product Catalog | ![Product Catalog](./screenshots/productCatalog.png) |
+| Add Product Form | ![Add Product](./screenshots/addProduct.png) |
+| Edit Product | ![Edit Product](./screenshots/editProduct.png) |
 
-#### Shop
-![Shop](./screenshots/shop.png)
-![Shop](./screenshots/shop1.png)
+#### User & Order Management
+| View | Description |
+|------|-------------|
+| Order Transactions | ![Order Transactions](./screenshots/orderTransactions.png) |
+| User Accounts | ![Account Management](./screenshots/accounts.png) |
+| Admin Creation | ![Add Admin](./screenshots/addAdmin.png) |
+| Suspended Users | ![Suspended Accounts](./screenshots/suspended.png) |
 
-#### Order Confirmation
-![Order Confirmation](./screenshots/orderconfirmation.png)
-![Order Confirmation](./screenshots/successfulordering.png)
-![Order Confirmation](./screenshots/unsuccessfulordering.png)
-
-#### User Orders
-![User Orders](./screenshots/userOrders.png)
-![User Orders](./screenshots/userOrders1.png)
-
-### Admin View
-
-#### Product Catalog
-![Product Catalog](./screenshots/productCatalog.png)
-![Product Catalog](./screenshots/addProduct.png)
-![Product Catalog](./screenshots/editProduct.png)
-
-#### Order Transactions
-![Order Transactions](./screenshots/orderTransactions.png)
-
-#### Account Management
-![Account Management](./screenshots/accounts.png)
-![Account Management](./screenshots/addAdmin.png)
-![Account Management](./screenshots/suspended.png)
-
-#### Sales 
-![Sales](./screenshots/sales1.png)
-![Sales](./screenshots/recentTransactions.png)
-![Sales](./screenshots/sales2.png)
+#### Sales Analytics
+| View | Description |
+|------|-------------|
+| Sales Overview | ![Sales Dashboard](./screenshots/sales1.png) |
+| Recent Transactions | ![Recent Transactions](./screenshots/recentTransactions.png) |
+| Detailed Sales Report | ![Sales Analytics](./screenshots/sales2.png) |
 
 
 ## References
