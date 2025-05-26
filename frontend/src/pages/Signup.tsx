@@ -95,29 +95,91 @@ const Signup = () => {
                 </span>
               </p>
 
-              {/* Inputs */}
-              {[
-                { label: 'First Name', name: 'firstName', required: true },
-                { label: 'Middle Name', name: 'middleName', required: false },
-                { label: 'Last Name', name: 'lastName', required: true },
-                { label: 'Email Address', name: 'email', required: true, type: 'email' },
-                { label: 'Password', name: 'password', required: true, type: 'password' },
-              ].map(({ label, name, required, type = 'text' }) => (
-                <div className="flex justify-center items-center" key={name}>
-                  <div className="mb-6 text-center w-full">
-                    <label className="block mb-2 text-sm font-medium text-gray-700">{label}</label>
+              {/* First Name */}
+              <div className="flex justify-center items-center">
+                <div className="mb-6 text-center w-full">
+                  <label className="block mb-2 text-sm font-medium text-gray-700">First Name</label>
+                  <input
+                    type="text"
+                    name="firstName"
+                    placeholder="Enter First Name"
+                    onChange={handleChange}
+                    required
+                    className="w-full max-w-md mx-auto p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition"
+                  />
+                </div>
+              </div>
+
+              {/* Middle Name */}
+              <div className="flex justify-center items-center">
+                <div className="mb-6 text-center w-full">
+                  <label className="block mb-2 text-sm font-medium text-gray-700">Middle Name</label>
+                  <input
+                    type="text"
+                    name="middleName"
+                    placeholder="Enter Middle Name"
+                    onChange={handleChange}
+                    className="w-full max-w-md mx-auto p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition"
+                  />
+                </div>
+              </div>
+
+              {/* Last Name */}
+              <div className="flex justify-center items-center">
+                <div className="mb-6 text-center w-full">
+                  <label className="block mb-2 text-sm font-medium text-gray-700">Last Name</label>
+                  <input
+                    type="text"
+                    name="lastName"
+                    placeholder="Enter Last Name"
+                    onChange={handleChange}
+                    required
+                    className="w-full max-w-md mx-auto p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition"
+                  />
+                </div>
+              </div>
+
+              {/* Email Address */}
+              <div className="flex justify-center items-center">
+                <div className="mb-6 text-center w-full">
+                  <label className="block mb-2 text-sm font-medium text-gray-700">Email Address</label>
+                  <input
+                    type="email"
+                    name="email"
+                    placeholder="Enter Email Address"
+                    onChange={handleChange}
+                    required
+                    className="w-full max-w-md mx-auto p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition"
+                  />
+                </div>
+              </div>
+
+              {/* Password with Show/Hide */}
+              <div className="flex justify-center items-center">
+                <div className="mb-6 text-center w-full">
+                  <label className="block mb-2 text-sm font-medium text-gray-700">Password</label>
+                  <div className="relative w-full max-w-md mx-auto">
                     <input
-                      type={type}
-                      name={name}
-                      placeholder={`Enter ${label}`}
+                      type={showPassword ? 'text' : 'password'}
+                      name="password"
+                      placeholder="Enter Password"
                       onChange={handleChange}
-                      required={required}
-                      className="w-full max-w-md mx-auto p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition"
+                      required
+                      className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition"
                     />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-green-600 text-sm"
+                      tabIndex={-1}
+                    >
+                      {showPassword ? 'Hide' : 'Show'}
+                    </button>
                   </div>
                 </div>
-              ))}
+              </div>
 
+              {/* Submit Button */}
               <button
                 type="submit"
                 className="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 shadow-md hover:shadow-lg transition duration-300"
