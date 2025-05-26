@@ -71,19 +71,31 @@ Jamolod, Phea Marie <br/>
 #### c. Orders
 - **Order Management**:
   - Cancel unconfirmed orders
-  - View user's transactions
+  - View the user's transactions
   - Status tracking (pending/completed/cancelled)
 
 ## User Guidelines
 
 
 ## How to Run
-1. clone the project to your local repository
-2. go to the directory of the project and open two terminals, one for the backend and one for frontend. Go to the directory of backend and frontend.
-3. type 'npm install' in both terminals
-4. go to the backend terminal, type 'node index.js'
-5. go to the frontend terminal, type 'npm run dev' 
-6. open the link and use the website
+
+### Prerequisites
+- Node.js 
+- MongoDB Atlas account 
+
+### Setup Instructions
+1. **Clone the repository**:
+   ```bash
+   git clone https://github.com/CMSC-100-2S-AY2024-2025/project-jamolod-banasihan-esquivel.git
+   cd project-jamolod-banasihan-esquivel
+2. **Install dependencies**:
+   - open 2 terminals:
+     - cd backend && npm install
+     - cd frontend && npm install
+3. **Run the application**:
+  - Go to the backend terminal, type 'node index.js'
+  - Go to the frontend terminal, type 'npm run dev' 
+6. **Open the link from the frontend terminal and use the website**
 
 ## References
 - https://www.geeksforgeeks.org/mongoose-populate-method/
