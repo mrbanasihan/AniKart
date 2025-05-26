@@ -50,29 +50,38 @@ const Login = () => {
 
   return (
     <>
-      <NavBar/>
-      <div className="min-h-screen flex flex-col pt-8 bg-gray-50">
+      <NavBar />
 
-        {/* Body */}
-        <div className="flex flex-col lg:flex-row flex-1">
+      {/* Background image */}
+      <div
+        className="fixed inset-0 -z-20 bg-cover bg-center"
+        style={{ backgroundImage: "url('/landingpage_bg.png')" }}
+      />
+
+      {/* Blurred green overlay */}
+      <div className="fixed inset-0 -z-10 bg-green-500/30 backdrop-blur-md" />
+
+      {/* Main container */}
+      <div className="min-h-screen flex flex-col pt-8 relative z-0">
+        <div className="flex flex-col lg:flex-row flex-1 pt-16">
           {/* Left Side */}
-          <div className="flex flex-col justify-center items-center bg-white w-full lg:w-1/2 p-10 text-center">
-            <h1 className="text-3xl font-semibold text-green-700 mb-6 leading-snug max-w-md">
+          <div className="flex flex-col justify-center items-center bg-white w-full lg:w-1/2 p-16 text-center pt-15">
+            <h1 className="text-3xl font-semibold text-green-700 mb-6 leading-snug max-w-lg">
               Fresh from our farmers, delivered directly to your door.
             </h1>
             <img
               src="/farmer.png"
               alt="Farmer"
-              className="w-full max-w-md rounded-xl shadow-lg"
+              className="w-full max-w-lg rounded-xl shadow-lg"
               loading="lazy"
             />
           </div>
 
           {/* Right Side (Login Form) */}
-          <div className="flex justify-center items-center w-full lg:w-1/2 bg-gray-100 p-8">
+          <div className="flex justify-center items-center w-full lg:w-1/2 bg-gray-100 p-12 pt-20">
             <form
               onSubmit={handleSubmit}
-              className="w-full max-w-md bg-white p-8 rounded-2xl shadow-lg"
+              className="w-full max-w-lg bg-white p-12 rounded-2xl shadow-lg"
             >
               <h2 className="text-3xl font-bold mb-4 text-gray-800">Welcome Back!</h2>
               <p className="mb-8 text-sm text-gray-600">
@@ -90,8 +99,8 @@ const Login = () => {
                 { label: 'Email Address', name: 'email', required: true, type: 'email' },
                 { label: 'Password', name: 'password', required: true, type: 'password' },
               ].map(({ label, name, required, type }) => (
-                <div className='flex justify-center items-center'>
-                  <div className="mb-6 text-left" key={name}>
+                <div className="flex justify-center items-center" key={name}>
+                  <div className="mb-6 text-center w-full">
                     <label className="block mb-2 text-sm font-medium text-gray-700">{label}</label>
                     <input
                       type={type}
@@ -99,11 +108,12 @@ const Login = () => {
                       placeholder={`Enter ${label}`}
                       onChange={handleChange}
                       required={required}
-                      className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition"
+                      className="w-full max-w-md mx-auto p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition"
                     />
                   </div>
                 </div>
               ))}
+
 
               <button
                 type="submit"
@@ -120,3 +130,4 @@ const Login = () => {
 };
 
 export default Login;
+
