@@ -11,42 +11,42 @@ Jamolod, Phea Marie <br/>
 1. User Authentication <br/>
     a. Log In <br/>
        - Customers: Register with email on the sign-up page 
-       - DA Administrators:  Already have an existing account 
+       - DA Administrators:  Already have an existing account <br/>
     b. Sign up <br/>
-       - Accounts made are automatically customers 
+       - Accounts made are automatically customers <br/>
     c. Admin Credentials <br/>
        - email: admin.official@da.gov.ph
-       - password: P@ssword123
+       - password: P@ssword123 <br/>
     d. Protected Routes <br/>
-       - Routes differ depending on role
+       - Routes differ depending on role <br/>
     e. Log out <br/>
 2. Administrator <br/>
     a. Accounts (User Management) <br/>
        - View all registered users and the total number
        - Suspended user will not be able to make a transaction
-       - Deleted user will be deleted from the database
+       - Deleted user will be deleted from the database <br/>
     b. Product Catalog <br/>
        - View the list of products
        - CRUD operations for agricultural products
-       - Dynamic sorting (name, type, price, quantity)
+       - Dynamic sorting (name, type, price, quantity) <br/>
     c. Orders <br/>
        - View all order transactions (pending/completed/canceled)
-       - Can approve or decline a transaction here
+       - Can approve or decline a transaction here <br/>
     d. Sales <br/>
        - View overall income, total number of transactions, and the best-selling product
        - Income per product
        - 10 recent transactions
-       - Time-based filtering of sales report (weekly/monthly/annual)
+       - Time-based filtering of sales report (weekly/monthly/annual) <br/>
 3. Customer <br/>
     a. Shop <br/>
        - Filterable product listings
        - Dynamic sorting (name, type, price, quantity)
        - Can add to cart
        - Persistent shopping cart
-       - Real-time quantity/price calculations
+       - Real-time quantity/price calculations <br/>
     b. Checkout <br/>
        - COD-only transactions
-       - Confirming will result in adding the transaction
+       - Confirming will result in adding the transaction <br/>
     c. Orders <br/>
        - Can cancel the order when the admin hasn't confirmed it yet
        - Can view previous transactions
