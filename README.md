@@ -179,6 +179,26 @@ Jamolod, Phea Marie <br/>
 ![User Orders](./screenshots/userOrders.png)
 ![User Orders](./screenshots/userOrders1.png)
 
+### Admin View
+
+#### Product Catalog
+![Product Catalog](./screenshots/productCatalog.png)
+![Product Catalog](./screenshots/addProduct.png)
+![Product Catalog](./screenshots/editProduct.png)
+
+#### Order Transactions
+![Order Transactions](./screenshots/orderTransactions.png)
+
+#### Account Management
+![Account Management](./screenshots/accounts.png)
+![Account Management](./screenshots/addAdmin.png)
+![Account Management](./screenshots/suspended.png)
+
+#### Sales 
+![Sales](./screenshots/sales1.png)
+![Sales](./screenshots/recentTransactions.png)
+![Sales](./screenshots/sales2.png)
+
 
 ## References
 - https://www.geeksforgeeks.org/mongoose-populate-method/
