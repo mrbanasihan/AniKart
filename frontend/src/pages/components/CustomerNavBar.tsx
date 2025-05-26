@@ -53,16 +53,16 @@ const CustomerNavBar = () => {
             <span className="text-[#094D48] text-lg">👤</span>
           </button>
 
-          {isMenuOpen && (
-            <div className="absolute right-0 mt-2 w-40 bg-white shadow-md rounded-md overflow-hidden z-10 border border-gray-200">
-              <button
-                onClick={handleLogout}
-                className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-              >
-                Log out
-              </button>
-            </div>
-          )}
+            {isMenuOpen && (
+                <div className="absolute right-0 mt-2 w-40 bg-white shadow-md rounded-md overflow-hidden z-10 border border-gray-200">
+                    <a
+                        onClick={handleLogout}
+                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                    >
+                        Log out
+                    </a>
+                </div>
+            )}
         </div>
       </div>
     </nav>
