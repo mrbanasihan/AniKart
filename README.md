@@ -162,12 +162,12 @@ Jamolod, Phea Marie <br/>
 | **User Registration** | ![Sign up Page](./screenshots/signup.png) |
 | **Login** | ![Log in Page](./screenshots/login.png) |
 
-### Customer Experience
+### Customer View
 #### Product Browsing
 | View | Description |
 |------|-------------|
 | Shop Main Page | ![Shop](./screenshots/shop.png) |
-| Filtered Products | ![Shop](./screenshots/shop1.png) |
+| Total price | ![Shop](./screenshots/shop1.png) |
 
 #### Order Management
 | View | Description |
@@ -175,8 +175,8 @@ Jamolod, Phea Marie <br/>
 | Order Confirmation | ![Order Confirmation](./screenshots/orderconfirmation.png) |
 | Successful Order | ![Successful Order](./screenshots/successfulordering.png) |
 | Failed Order | ![Unsuccessful Order](./screenshots/unsuccessfulordering.png) |
-| Order History | ![User Orders](./screenshots/userOrders.png) |
-| Detailed Order View | ![User Orders](./screenshots/userOrders1.png) |
+| Pending Orders | ![User Orders](./screenshots/userOrders.png) |
+| Completed and Cancelled Orders | ![User Orders](./screenshots/userOrders1.png) |
 
 ### Admin Dashboard
 #### Product Management
