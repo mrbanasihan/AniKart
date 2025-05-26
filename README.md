@@ -74,8 +74,59 @@ Jamolod, Phea Marie <br/>
   - View the user's transactions
   - Status tracking (pending/completed/cancelled)
 
-## User Guidelines
+## Usage Guidelines
 
+### For Customers
+
+1. **Registration**
+   - Sign up using your email address
+   - No verification required - start shopping immediately
+
+2. **Product Browsing**
+   - Browse available agricultural products
+   - Filter by:
+     - Product type (Crops/Poultry)
+     - Price range
+     - Availability
+
+3. **Shopping Cart**
+   - Add items to your persistent cart
+   - View real-time price calculations
+
+4. **Checkout Process**
+   - Cash-on-Delivery (COD) only payment method
+   - Review order summary before confirmation
+
+5. **Order Tracking**
+   - View current order status in your dashboard
+   - Check all your transactions (pending/completed/cancelled)
+   - Cancel unconfirmed orders
+
+### For DA Administrators
+
+1. **Login**
+   - Use pre-configured admin credentials:
+     - Email: `admin.official@da.gov.ph`
+     - Password: `P@ssword123`
+
+2. **Product Management**
+   - Add new agricultural products
+   - Update inventory quantities
+   - Modify product details (name, description, price)
+   - Remove discontinued items
+
+3. **Order Processing**
+   - View all pending orders
+   - Approve/decline transactions
+   - Update order status (Pending → Completed/Cancelled)
+   - Automatic inventory deduction on approval
+
+4. **Sales Report**
+   - Generate comprehensive sales reports:
+     - Daily/Weekly/Monthly breakdowns
+     - Check the best-selling product
+     - Revenue of each product
+     - Total sales
 
 ## How to Run
 
