@@ -26,13 +26,6 @@ const Order = () => {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const user = localStorage.getItem("user");
-    if (!user) {
-      navigate("/signin");
-    }
-  }, [navigate]);
-
-  useEffect(() => {
     const fetchOrders = async () => {
       try {
         const email = localStorage.getItem("email");

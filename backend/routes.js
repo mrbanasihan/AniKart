@@ -72,4 +72,6 @@ module.exports = (app) => {
 
 
   app.post('/create-fixed-admin', authenticateToken, controller.createFixedAdmin);
+
+  app.get('/transactions/:email', authenticateToken, controller.getTransactionsByUser);
 };

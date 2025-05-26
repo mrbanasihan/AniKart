@@ -96,13 +96,27 @@ exports.findAll = async (req, res) => {
 exports.getTransactionsByUser = async (req, res) => {
     try {
         const { email } = req.params;
-        const transactions = await Transaction.find({ email });
+        // Populate productId to get product details
+        const transactions = await Transaction.find({ email }).populate('products.productId');
 
         if (!transactions.length) {
             return res.status(200).json([]); 
         }
 
-        res.json(transactions);
+        // Map transactions to include product name and price in each product
+        const transactionsWithProductDetails = transactions.map(transaction => ({
+            ...transaction.toObject(),
+            products: transaction.products.map(product => ({
+                productId: product.productId?._id || product.productId,
+                name: product.productId?.name || 'Unnamed Product',
+                price: product.productId?.price || 0,
+                quantity: product.quantity,
+                totalPrice: (product.productId?.price || 0) * product.quantity,
+                imageUrl: product.productId?.image || '',
+            }))
+        }));
+
+        res.json(transactionsWithProductDetails);
     } catch (err) {
         console.error("Error fetching transactions:", err);
         res.status(500).json({ error: "Failed to fetch transactions" });
@@ -221,27 +235,23 @@ exports.suspendUser = async (req, res) => {
 }
 
 /// PRODUCT MANAGEMENT ///
-// Get all products (with sorting and optional type filtering)
-exports.getAllProducts = async (req, res) => {
-  const { sort = 'name', order = 'asc', type } = req.query;
 
+// Get all products (with sorting)
+exports.getAllProducts = async (req, res) => {
+  // Read sort field and order from query params
+  const { sort = 'name', order = 'asc' } = req.query;
   // Build Mongoose sort object
   const sortOptions = {};
   const orderVal = order === 'asc' ? 1 : -1;
+  // Only allow sorting by these fields
   if (['name', 'type', 'price', 'quantity'].includes(sort)) {
     sortOptions[sort] = orderVal;
   } else {
     sortOptions['name'] = 1;
   }
 
-  // Build filter if type is specified
-  const filter = {};
-  if (type === '1' || type === '2') {
-    filter.type = parseInt(type); // ensure numeric type
-  }
-
   try {
-    const products = await Product.find(filter).sort(sortOptions);
+    const products = await Product.find().sort(sortOptions);
     res.json(products);
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch products' });

@@ -33,7 +33,7 @@ const getStatusLabel = (status: number): string => {
 };
 
 export const OrderCard: React.FC<OrderCardProps> = ({ order }) => {
-    const userRole = localStorage.getItem("role");
+    const userType = localStorage.getItem("userType");
 
     const handleUpdateStatus = async (newStatus: number) => {
         try {
@@ -94,7 +94,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order }) => {
             {order.status === 0 && (
                 <div className="mt-6 flex space-x-4">
                     {/* Admin can Confirm or Cancel */}
-                    {userRole === "admin" && (
+                    {userType === "admin" && (
                         <button 
                             onClick={() => handleUpdateStatus(1)} // Confirm order
                             className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition w-full"
