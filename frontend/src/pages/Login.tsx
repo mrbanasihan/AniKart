@@ -114,6 +114,7 @@ const Login = () => {
                   <label className="block mb-2 text-sm font-medium text-gray-700">Password</label>
                   <div className="relative w-full max-w-md mx-auto">
                     <input
+                      id="login-password"
                       type={showPassword ? "text" : "password"}
                       name="password"
                       placeholder="Enter Password"
@@ -124,10 +125,24 @@ const Login = () => {
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-green-600 text-sm"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-green-600 text-sm flex items-center focus:outline-none"
                       tabIndex={-1}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
                     >
-                      {showPassword ? "Hide" : "Show"}
+                      {showPassword ? (
+                        // Eye-off SVG
+                        <svg className="shrink-0 size-5" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M17.94 17.94A10.43 10.43 0 0 1 12 19c-7 0-10-7-10-7a16.88 16.88 0 0 1 5.06-6.88" />
+                          <path d="M1 1l22 22" />
+                          <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                        </svg>
+                      ) : (
+                        // Eye SVG
+                        <svg className="shrink-0 size-5" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M1 12s3-7 11-7 11 7 11 7-3 7-11 7-11-7-11-7Z" />
+                          <circle cx="12" cy="12" r="3" />
+                        </svg>
+                      )}
                     </button>
                   </div>
                 </div>

@@ -239,7 +239,7 @@ exports.suspendUser = async (req, res) => {
 // Get all products (with sorting)
 exports.getAllProducts = async (req, res) => {
   // Read sort field and order from query params
-  const { sort = 'name', order = 'asc' } = req.query;
+  const { sort = 'name', order = 'asc', type } = req.query;
   // Build Mongoose sort object
   const sortOptions = {};
   const orderVal = order === 'asc' ? 1 : -1;
@@ -250,8 +250,14 @@ exports.getAllProducts = async (req, res) => {
     sortOptions['name'] = 1;
   }
 
+  // Build filter
+  const filter = {};
+  if (type && (type === '1' || type === '2')) {
+    filter.type = Number(type);
+  }
+
   try {
-    const products = await Product.find().sort(sortOptions);
+    const products = await Product.find(filter).sort(sortOptions);
     res.json(products);
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch products' });
