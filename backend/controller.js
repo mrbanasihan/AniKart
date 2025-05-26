@@ -747,3 +747,62 @@ exports.getAnnualSales = async (req, res) => {
     });
   }
 };
+
+exports.getRecentTransactions = async (req, res) => {
+  try {
+    const transactions = await Transaction.find()
+      .sort({ date: -1 }) // Sort by most recent
+      .limit(10)
+      .populate('products.productId');
+
+    if (!transactions.length) {
+      return res.status(200).json({
+        success: true,
+        message: "No transactions found",
+        data: []
+      });
+    }
+
+    const formatTransactions = transactions.map(transaction => {
+      // Calculate total amount
+      const totalAmount = transaction.products.reduce((sum, item) => {
+        const price = item.productId?.price || item.price || 0;
+        return sum + (price * item.quantity);
+      }, 0);
+
+      // Format date and time
+      const transactionDate = new Date(transaction.date);
+      const formattedDate = transactionDate.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      });
+      const formattedTime = transactionDate.toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+      });
+
+      return {
+        _id: transaction._id,
+        email: transaction.email || "No email",
+        date: formattedDate,
+        time: formattedTime,
+        totalAmount: parseFloat(totalAmount.toFixed(2)), // Round to 2 decimal places
+        status: transaction.status === 0 ? "Pending" : 
+               transaction.status === 1 ? "Confirmed" : "Cancelled"
+      };
+    });
+
+    res.status(200).json({
+      success: true,
+      data: formatTransactions
+    });
+  } catch (err) {
+    console.error('Error fetching recent transactions:', err);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to fetch recent transactions'
+    });
+  }
+};

@@ -30,12 +30,22 @@ interface MonthlySales {
   transactions: number;
 }
 
+interface Transaction {
+  _id: string;
+  date: string;
+  time: string;
+  email: string;
+  totalAmount: number;
+  status: "Confirmed" | "Pending" | "Cancelled";
+}
+
 // Union type for all possible sales data items
 type SalesDataItem = DailySales | WeeklySales | MonthlySales;
 
 const SalesPage = () => {
   const [sales, setSales] = useState<{ products: Record<string, ProductSales>; Total: number } | null>(null);
-  const [transactions, setTransactions] = useState<any[]>([]);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [recentTransactions, setRecentTransactions] = useState<Transaction[]>([]);
   const [best, setBest] = useState<ProductSales | null>(null);
   const [weeklyData, setWeeklyData] = useState<DailySales[]>([]);
   const [monthlyData, setMonthlyData] = useState<WeeklySales[]>([]);
@@ -44,6 +54,7 @@ const SalesPage = () => {
   const [loading, setLoading] = useState({
     sales: false,
     transactions: false,
+    recentTransactions: false,
     best: false,
     weekly: false,
     monthly: false,
@@ -76,75 +87,53 @@ const SalesPage = () => {
   };
 
   useEffect(() => {
+    const fetchData = async (endpoint: string) => {
+      const token = localStorage.getItem("token");
+      const response = await fetch(`http://localhost:5000/${endpoint}`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+      if (!response.ok) throw new Error(`Failed to fetch ${endpoint}`);
+      return response.json();
+    };
+
     const fetchAllData = async () => {
       try {
-        setLoading(prev => ({ ...prev, sales: true, transactions: true, best: true, weekly: true, monthly: true, annual: true }));
-        const token = localStorage.getItem("token");
+        setLoading(prev => ({ ...prev, sales: true, transactions: true, recentTransactions: true, best: true, weekly: true, monthly: true, annual: true }));
+        
         const [
-          salesRes, 
-          transactionsRes, 
-          bestRes,
-          weeklyRes,
-          monthlyRes,
-          annualRes
+          salesData, 
+          transactionsData,
+          recentTransactionsData, 
+          bestData,
+          weeklyData,
+          monthlyData,
+          annualData
         ] = await Promise.all([
-          fetch("http://localhost:5000/sales", {
-              headers: {
-                  'Authorization': `Bearer ${token}`,
-                  'Content-Type': 'application/json'
-              }
-          }),
-          fetch("http://localhost:5000/transactions",  {
-              headers: {
-                  'Authorization': `Bearer ${token}`,
-                  'Content-Type': 'application/json'
-              }
-          }),
-          fetch("http://localhost:5000/best-selling",  {
-              headers: {
-                  'Authorization': `Bearer ${token}`,
-                  'Content-Type': 'application/json'
-              }
-          }),
-          fetch("http://localhost:5000/sales/weekly",  {
-              headers: {
-                  'Authorization': `Bearer ${token}`,
-                  'Content-Type': 'application/json'
-              }
-          }),
-          fetch("http://localhost:5000/sales/monthly",  {
-              headers: {
-                  'Authorization': `Bearer ${token}`,
-                  'Content-Type': 'application/json'
-              }
-          }),
-          fetch("http://localhost:5000/sales/annual",  {
-              headers: {
-                  'Authorization': `Bearer ${token}`,
-                  'Content-Type': 'application/json'
-              }
-          })
+          fetchData("sales"),
+          fetchData("transactions"),
+          fetchData("sales/recent-transactions"),
+          fetchData("best-selling"),
+          fetchData("sales/weekly"),
+          fetchData("sales/monthly"),
+          fetchData("sales/annual")
         ]);
 
-        if (!salesRes.ok) throw new Error("Failed to fetch sales");
-        if (!transactionsRes.ok) throw new Error("Failed to fetch transactions");
-        if (!bestRes.ok) throw new Error("Failed to fetch best-selling product");
-        if (!weeklyRes.ok) throw new Error("Failed to fetch weekly data");
-        if (!monthlyRes.ok) throw new Error("Failed to fetch monthly data");
-        if (!annualRes.ok) throw new Error("Failed to fetch annual data");
+        setSales(salesData);
+        setTransactions(transactionsData);
+        setBest(bestData);
+        
+        setRecentTransactions(
+          recentTransactionsData.success && Array.isArray(recentTransactionsData.data)
+            ? recentTransactionsData.data
+            : []
+        );
 
-        setSales(await salesRes.json());
-        setTransactions(await transactionsRes.json());
-        setBest(await bestRes.json());
-        
-        const weeklyJson = await weeklyRes.json();
-        setWeeklyData(weeklyJson.success && Array.isArray(weeklyJson.data) ? weeklyJson.data : []);
-        
-        const monthlyJson = await monthlyRes.json();
-        setMonthlyData(monthlyJson.success && Array.isArray(monthlyJson.data) ? monthlyJson.data : []);
-        
-        const annualJson = await annualRes.json();
-        setAnnualData(annualJson.success && Array.isArray(annualJson.data) ? annualJson.data : []);
+        setWeeklyData(weeklyData.success && Array.isArray(weeklyData.data) ? weeklyData.data : []);
+        setMonthlyData(monthlyData.success && Array.isArray(monthlyData.data) ? monthlyData.data : []);
+        setAnnualData(annualData.success && Array.isArray(annualData.data) ? annualData.data : []);
 
       } catch (err: any) {
         setError(err.message);
@@ -155,6 +144,7 @@ const SalesPage = () => {
         setLoading({
           sales: false,
           transactions: false,
+          recentTransactions: false,
           best: false,
           weekly: false,
           monthly: false,
@@ -285,7 +275,7 @@ const SalesPage = () => {
         </div>
 
         {/* Product Sales List */}
-        <div className="bg-white rounded-xl shadow-md overflow-hidden">
+        <div className="bg-white rounded-xl shadow-md overflow-hidden mb-8">
           <div className="p-6">
             <h2 className="text-2xl font-bold text-orange-500 mb-6">Product Sales</h2>
 
@@ -307,7 +297,7 @@ const SalesPage = () => {
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
                     {Object.values(sales.products).map((product, idx) => (
-                      <tr key={idx}>
+                      <tr key={product.name}>
                         <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{product.name}</td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{getProductType(Number(product.type))}</td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">₱{product.price.toFixed(2)}</td>
@@ -327,40 +317,50 @@ const SalesPage = () => {
         </div>
 
         {/* Recent Transactions */}
-        <div className="bg-white rounded-xl shadow-md mt-8 overflow-hidden">
+        <div className="bg-white rounded-xl shadow-md overflow-hidden mb-8">
           <div className="p-6">
-            <h2 className="text-2xl font-bold text-gray-800 mb-6">Recent Transactions</h2>
-            {loading.transactions ? (
+            <h2 className="text-2xl font-bold text-orange-500 mb-6">Recent Transactions</h2>
+
+            {loading.recentTransactions ? (
               <div className="flex justify-center py-8">
-                <p>Loading transactions...</p>
+                <p>Loading recent transactions...</p>
               </div>
-            ) : transactions.length > 0 ? (
+            ) : recentTransactions.length > 0 ? (
               <div className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-gray-200">
                   <thead className="bg-gray-50">
                     <tr>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date & Time</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Transaction ID</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer Email</th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
                     </tr>
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
-                    {transactions.slice(0, 10).map((transaction, idx) => (
-                      <tr key={idx}>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{transaction.date}</td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{transaction.id}</td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{transaction.customer}</td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">₱{transaction.amount}</td>
+                    {recentTransactions.map((transaction) => (
+                      <tr key={transaction._id} className="hover:bg-gray-50">
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                            transaction.status === "Completed"
+                          <div className="text-sm text-gray-900">{transaction.date}</div>
+                          <div className="text-sm text-gray-500">{transaction.time}</div>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div className="text-sm font-medium text-blue-600">
+                            {transaction._id}
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {transaction.email}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                          ₱{transaction.totalAmount.toLocaleString()}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                            transaction.status === "Confirmed"
                               ? "bg-green-100 text-green-800"
                               : transaction.status === "Pending"
                               ? "bg-yellow-100 text-yellow-800"
-                              : transaction.status === "Refunded"
-                              ? "bg-blue-100 text-blue-800"
                               : "bg-red-100 text-red-800"
                           }`}>
                             {transaction.status}
@@ -372,7 +372,10 @@ const SalesPage = () => {
                 </table>
               </div>
             ) : (
-              <p>No transactions available</p>
+              <div className="text-center py-8">
+                <h3 className="mt-2 text-sm font-medium text-gray-900">No transactions</h3>
+                <p className="mt-1 text-sm text-gray-500">Get started by making your first sale.</p>
+              </div>
             )}
           </div>
         </div>

@@ -115,8 +115,6 @@ const AccountManagement = () => {
                 throw new Error(errorData.message || 'Failed to suspend user');
             }
 
-            const data = await res.json();
-
             setUsers(prevUsers => 
                 prevUsers.map(user => 
                     user._id === userId 

@@ -69,7 +69,7 @@ module.exports = (app) => {
   app.get('/sales/weekly', authenticateToken, checkAdmin, controller.getWeeklySales);
   app.get('/sales/monthly', authenticateToken, checkAdmin, controller.getMonthlySales);
   app.get('/sales/annual', authenticateToken, checkAdmin, controller.getAnnualSales);
-
+  app.get('/sales/recent-transactions', authenticateToken, checkAdmin, controller.getRecentTransactions);
 
   app.post('/create-fixed-admin', authenticateToken, controller.createFixedAdmin);
 
