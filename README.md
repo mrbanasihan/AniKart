@@ -93,9 +93,9 @@ Jamolod, Phea Marie <br/>
      - cd backend && npm install
      - cd frontend && npm install
 3. **Run the application**:
-  - Go to the backend terminal, type 'node index.js'
-  - Go to the frontend terminal, type 'npm run dev' 
-6. **Open the link from the frontend terminal and use the website**
+   - Go to the backend terminal, type 'node index.js'
+   - Go to the frontend terminal, type 'npm run dev' 
+4. **Open the link from the frontend terminal and use the website**
 
 ## References
 - https://www.geeksforgeeks.org/mongoose-populate-method/
