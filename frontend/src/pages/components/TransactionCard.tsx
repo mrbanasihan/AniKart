@@ -6,6 +6,7 @@ interface Product {
     quantity: number;
     totalPrice: number;
     imageUrl: string; // Add image field
+    price?: number; // Add price field for linter fix
 }
 
 
@@ -60,7 +61,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order }) => {
         <div className="bg-white shadow-lg rounded-xl p-6 mb-6 border border-gray-200">
             <div className="mb-4">
                 <h2 className="text-xl font-bold text-gray-800">Transaction ID: {order._id}</h2>
-                <p className="text-sm text-gray-500">Date: {order.dateOrdered} | Time: {order.time}</p>
+                <p className="text-sm text-gray-500">Date: {order.dateOrdered ? new Date(order.dateOrdered).toLocaleDateString() : 'N/A'} | Time: {order.time || 'N/A'}</p>
                 <p className="text-sm text-gray-500">Status: 
                     <span className={`font-semibold ml-2 ${
                         order.status === 1 ? "text-green-600" : 
@@ -76,11 +77,21 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order }) => {
                 <h3 className="text-lg font-semibold text-gray-700 mb-3">Products Ordered</h3>
                 {order.products.map((product, index) => (
                     <div key={index} className="flex justify-between items-center py-2 border-b last:border-b-0">
-                        <div className="flex-grow">
-                            <p className="font-medium text-gray-800">{product.name}</p>
-                            <p className="text-sm text-gray-600">Quantity: {product.quantity}</p>
+                        <div className="flex items-center gap-4 flex-grow">
+                            {product.imageUrl && (
+                                <img
+                                    src={product.imageUrl}
+                                    alt={product.name}
+                                    className="w-16 h-16 object-cover rounded"
+                                />
+                            )}
+                            <div>
+                                <p className="font-medium text-gray-800">{product.name}</p>
+                                <p className="text-sm text-gray-600">Quantity: {product.quantity}</p>
+                                <p className="text-sm text-gray-600">Price: ₱{product.price !== undefined ? product.price.toFixed(2) : '0.00'}</p>
+                                <p className="text-sm text-gray-800 font-semibold">Total: ₱{product.totalPrice?.toFixed(2)}</p>
+                            </div>
                         </div>
-                        <p className="text-lg font-bold text-green-700">₱{product.totalPrice.toFixed(2)}</p>
                     </div>
                 ))}
             </div>

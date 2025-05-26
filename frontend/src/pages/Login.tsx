@@ -12,6 +12,7 @@ const Login = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
   const [form, setForm] = useState<LoginForm>({ email: '', password: '' });
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -85,7 +86,7 @@ const Login = () => {
             >
               <h2 className="text-3xl font-bold mb-4 text-gray-800">Welcome Back!</h2>
               <p className="mb-8 text-sm text-gray-600">
-                Don’t have an account?{' '}
+                Don't have an account?{' '}
                 <span
                   className="text-green-600 font-semibold hover:underline cursor-pointer"
                   onClick={() => navigate('/signup')}
@@ -95,25 +96,42 @@ const Login = () => {
               </p>
 
               {/* Inputs */}
-              {[
-                { label: 'Email Address', name: 'email', required: true, type: 'email' },
-                { label: 'Password', name: 'password', required: true, type: 'password' },
-              ].map(({ label, name, required, type }) => (
-                <div className="flex justify-center items-center" key={name}>
-                  <div className="mb-6 text-center w-full">
-                    <label className="block mb-2 text-sm font-medium text-gray-700">{label}</label>
+              <div className="flex justify-center items-center">
+                <div className="mb-6 text-center w-full">
+                  <label className="block mb-2 text-sm font-medium text-gray-700">Email Address</label>
+                  <input
+                    type="email"
+                    name="email"
+                    placeholder="Enter Email Address"
+                    onChange={handleChange}
+                    required
+                    className="w-full max-w-md mx-auto p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition"
+                  />
+                </div>
+              </div>
+              <div className="flex justify-center items-center">
+                <div className="mb-6 text-center w-full">
+                  <label className="block mb-2 text-sm font-medium text-gray-700">Password</label>
+                  <div className="relative w-full max-w-md mx-auto">
                     <input
-                      type={type}
-                      name={name}
-                      placeholder={`Enter ${label}`}
+                      type={showPassword ? "text" : "password"}
+                      name="password"
+                      placeholder="Enter Password"
                       onChange={handleChange}
-                      required={required}
-                      className="w-full max-w-md mx-auto p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition"
+                      required
+                      className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition"
                     />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-green-600 text-sm"
+                      tabIndex={-1}
+                    >
+                      {showPassword ? "Hide" : "Show"}
+                    </button>
                   </div>
                 </div>
-              ))}
-
+              </div>
 
               <button
                 type="submit"

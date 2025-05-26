@@ -1,10 +1,12 @@
 import React from 'react';
 
 interface Product {
-    productId?: {
-        name: string;
-    };
+    productId?: string;
+    name?: string;
     quantity: number;
+    price?: number;
+    totalPrice?: number;
+    imageUrl?: string;
 }
 
 type OrderStatus = 0 | 1 | 2;
@@ -47,77 +49,93 @@ const OrderCard: React.FC<OrderCardProps> = ({
     onApprove,
     onDecline,
 }) => {
+    // Calculate total order price
+    const totalOrderPrice = order.products.reduce((sum, product) => sum + (product.totalPrice || 0), 0);
     return (
         <div
-            className={`bg-white shadow-md rounded-lg p-4 mb-4 border-l-8 ${statusColors[order.status] || 'border-gray-300'
-                }`}
+            className={`bg-white shadow-md rounded-lg p-4 mb-4 border-l-8 flex flex-col justify-between h-full ${statusColors[order.status] || 'border-gray-300'}`}
+            style={{ minHeight: '100%' }}
         >
-            <div className="flex flex-col md:flex-row md:justify-between items-start md:items-center">
-                <div className="w-full">
-                    <h4 className="font-semibold text-lg mb-2">Order ID: {order._id}</h4>
+            <div className="flex-1">
+                <h4 className="font-semibold text-lg mb-2">Order ID: {order._id}</h4>
 
-                    {order.userId?.email && (
-                        <p className="text-gray-700 mb-1">
-                            <strong>Email:</strong> {order.userId.email}
-                        </p>
-                    )}
-                    {order.date && (
-                        <p className="text-gray-700 mb-1">
-                            <strong>Date:</strong> {new Date(order.date).toLocaleDateString()}
-                        </p>
-                    )}
-                    {order.time && (
-                        <p className="text-gray-700 mb-1">
-                            <strong>Time:</strong> {order.time}
-                        </p>
-                    )}
-
-                    <div className="mb-2">
-                        <p className="font-semibold">Products:</p>
-                        <ul className="list-disc list-inside text-gray-800">
-                            {order.products.map((product, i) => (
-                                <li key={i}>
-                                    {product.productId?.name || 'Unknown Product'} — Quantity:{' '}
-                                    {product.quantity}
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-
-                    <p className="mt-2 text-gray-800">
-                        <strong>Status:</strong> {statusText}
+                {order.userId?.email && (
+                    <p className="text-gray-700 mb-1">
+                        <strong>Email:</strong> {order.userId.email}
                     </p>
+                )}
+                {order.date && (
+                    <p className="text-gray-700 mb-1">
+                        <strong>Date:</strong> {new Date(order.date).toLocaleDateString()}
+                    </p>
+                )}
+                {order.time && (
+                    <p className="text-gray-700 mb-1">
+                        <strong>Time:</strong> {order.time}
+                    </p>
+                )}
+
+                <div className="mb-2 mt-4">
+                    <p className="font-semibold mb-2">Products:</p>
+                    <ul className="space-y-2">
+                        {order.products.map((product: Product, i) => (
+                            <li key={i} className="flex items-center gap-4">
+                                {product.imageUrl && (
+                                    <img
+                                        src={product.imageUrl}
+                                        alt={product.name || 'Product'}
+                                        className="w-16 h-16 object-cover rounded"
+                                    />
+                                )}
+                                <div>
+                                    <p className="text-gray-800 font-medium">{product.name || 'Unknown Product'}</p>
+                                    <p className="text-gray-600 text-sm">Quantity: {product.quantity}</p>
+                                    <p className="text-gray-600 text-sm">Price: ₱{product.price !== undefined ? product.price.toFixed(2) : '0.00'}</p>
+                                    {product.totalPrice !== undefined && (
+                                        <p className="text-gray-800 font-semibold">Total: ₱{product.totalPrice.toFixed(2)}</p>
+                                    )}
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
                 </div>
 
-                {(showCancelButton || showApproveButton || showDeclineButton) && (
-                    <div className="mt-4 md:mt-0 flex flex-wrap gap-2">
-                        {showCancelButton && onCancel && order.status === 0 && (
-                            <button
-                                onClick={onCancel}
-                                className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition"
-                            >
-                                Cancel Order
-                            </button>
-                        )}
-                        {showApproveButton && (
-                            <button
-                                onClick={onApprove}
-                                className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition"
-                            >
-                                Approve
-                            </button>
-                        )}
-                        {showDeclineButton && (
-                            <button
-                                onClick={onDecline}
-                                className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition"
-                            >
-                                Decline
-                            </button>
-                        )}
-                    </div>
-                )}
+                <p className="mt-2 text-gray-800">
+                    <strong>Status:</strong> {statusText}
+                </p>
+                <p className="mt-2 text-gray-800 font-bold">
+                    Order Total: ₱{totalOrderPrice.toFixed(2)}
+                </p>
             </div>
+
+            {(showCancelButton || showApproveButton || showDeclineButton) && (
+                <div className="mt-6 flex flex-wrap gap-2 justify-center">
+                    {showCancelButton && onCancel && order.status === 0 && (
+                        <button
+                            onClick={onCancel}
+                            className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition"
+                        >
+                            Cancel Order
+                        </button>
+                    )}
+                    {showApproveButton && (
+                        <button
+                            onClick={onApprove}
+                            className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition"
+                        >
+                            Approve
+                        </button>
+                    )}
+                    {showDeclineButton && (
+                        <button
+                            onClick={onDecline}
+                            className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition"
+                        >
+                            Decline
+                        </button>
+                    )}
+                </div>
+            )}
         </div>
     );
 };

@@ -456,8 +456,24 @@ exports.getTotalPrice = async (req, res) => {
 // Get all transactions
 exports.getAllTransactions = async (req, res) => {
    try {
-       const transactions = await Transaction.find();
-       res.status(200).json(transactions.length ? transactions : []); // ✅ Return [] if no data exists
+       // Populate productId to get product details
+       const transactions = await Transaction.find().populate('products.productId');
+       if (!transactions.length) {
+           return res.status(200).json([]);
+       }
+       // Map transactions to include product name, price, and image in each product
+       const transactionsWithProductDetails = transactions.map(transaction => ({
+           ...transaction.toObject(),
+           products: transaction.products.map(product => ({
+               productId: product.productId?._id || product.productId,
+               name: product.productId?.name || 'Unknown Product',
+               price: product.productId?.price || 0,
+               quantity: product.quantity,
+               totalPrice: (product.productId?.price || 0) * product.quantity,
+               imageUrl: product.productId?.image || '',
+           }))
+       }));
+       res.status(200).json(transactionsWithProductDetails);
    } catch (err) {
        console.error("Error fetching transactions:", err);
        res.status(500).json({ error: "Failed to fetch transactions" });

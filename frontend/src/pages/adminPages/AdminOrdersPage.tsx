@@ -3,23 +3,25 @@ import AdminNavBar from '../components/AdminNavBar';
 import OrderCard from '../components/OrderCard';
 
 interface Product {
-    productId?: {
-        name: string;
-    };
+    productId?: string;
+    name?: string;
     quantity: number;
+    price?: number;
+    totalPrice?: number;
+    imageUrl?: string;
 }
 
 type OrderStatus = 0 | 1 | 2;
 
 interface Order {
     _id: string;
+    products: Product[];
+    status: OrderStatus;
     userId?: {
         email: string;
     };
-    products: Product[];
-    status: OrderStatus;
-    date: string;
-    time: string;
+    date?: string;
+    time?: string;
 }
 
 const statusTextMap: Record<OrderStatus, string> = {
@@ -28,10 +30,32 @@ const statusTextMap: Record<OrderStatus, string> = {
     2: 'Cancelled',
 };
 
+const sortOptions = [
+    { value: 'date-desc', label: 'Date (Newest)' },
+    { value: 'date-asc', label: 'Date (Oldest)' },
+];
+
+const sortOrders = (orders: Order[], sortBy: string): Order[] => {
+    return [...orders].sort((a, b) => {
+        switch (sortBy) {
+            case 'date-asc':
+                return new Date(a.date || '').getTime() - new Date(b.date || '').getTime();
+            case 'date-desc':
+                return new Date(b.date || '').getTime() - new Date(a.date || '').getTime();
+            default:
+                return 0;
+        }
+    });
+};
+
 const AdminOrders: React.FC = () => {
     const [pendingOrders, setPendingOrders] = useState<Order[]>([]);
     const [confirmedOrders, setConfirmedOrders] = useState<Order[]>([]);
     const [cancelledOrders, setCancelledOrders] = useState<Order[]>([]);
+
+    const [pendingSort, setPendingSort] = useState('date-desc');
+    const [confirmedSort, setConfirmedSort] = useState('date-desc');
+    const [cancelledSort, setCancelledSort] = useState('date-desc');
 
     useEffect(() => {
         fetchAllOrders();
@@ -40,7 +64,6 @@ const AdminOrders: React.FC = () => {
     const token = localStorage.getItem("token");
     const fetchAllOrders = async () => {
         try {
-            const token = localStorage.getItem("token");
             const res = await fetch('http://localhost:5000/transactions', {
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -67,15 +90,7 @@ const AdminOrders: React.FC = () => {
                 body: JSON.stringify({ status: 1 }),
             });
 
-            if (!res.ok) {
-                const errorResponse = await res.json().catch(() => ({}));
-                console.error('Server responded with error:', errorResponse);
-                throw new Error(errorResponse.message || `HTTP error! status: ${res.status}`);
-            }
-
             const result = await res.json();
-            console.log('Approval result:', result); 
-            
             if (result.success) {
                 alert('Order approved');
                 fetchAllOrders();
@@ -89,7 +104,6 @@ const AdminOrders: React.FC = () => {
 
     const declineOrder = async (id: string) => {
         try {
-            const token = localStorage.getItem("token");
             const res = await fetch('http://localhost:5000/transactions/cancel', {
                 method: 'POST',
                 headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -107,32 +121,52 @@ const AdminOrders: React.FC = () => {
         }
     };
 
+    const renderSortDropdown = (value: string, onChange: (val: string) => void) => (
+        <select
+            className="mb-4 px-2 py-1 border rounded text-sm"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+        >
+            {sortOptions.map((opt) => (
+                <option key={opt.value} value={opt.value}>{opt.label}</option>
+            ))}
+        </select>
+    );
+
     const renderOrders = (
         orders: Order[],
         title: string,
+        sort: string,
+        setSort: (val: string) => void,
         showApproveButton = false,
         showDeclineButton = false
     ) => (
-        <>
-            <h2 className="text-3xl font-bold mb-4">{title}</h2>
-            <div className={`admin-orders-${title.toLowerCase().replace(/\s/g, '-')}`}>
+        <div>
+            <div className="flex items-center justify-between mb-2">
+                <h2 className="text-3xl font-bold">{title}</h2>
+                {renderSortDropdown(sort, setSort)}
+            </div>
+            <div className={`admin-orders-${title.toLowerCase().replace(/\s/g, '-')}`}
+                 style={{ width: '100%' }}>
                 {orders.length === 0 ? (
                     <p className="text-gray-500">No {title.toLowerCase()}.</p>
                 ) : (
-                    orders.map(order => (
-                        <OrderCard
-                            key={order._id}
-                            order={order}
-                            statusText={statusTextMap[order.status]}
-                            showApproveButton={showApproveButton}
-                            showDeclineButton={showDeclineButton}
-                            onApprove={() => approveOrder(order._id)}
-                            onDecline={() => declineOrder(order._id)}
-                        />
-                    ))
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {sortOrders(orders, sort).map(order => (
+                            <OrderCard
+                                key={order._id}
+                                order={order}
+                                statusText={statusTextMap[order.status]}
+                                showApproveButton={showApproveButton}
+                                showDeclineButton={showDeclineButton}
+                                onApprove={() => approveOrder(order._id)}
+                                onDecline={() => declineOrder(order._id)}
+                            />
+                        ))}
+                    </div>
                 )}
             </div>
-        </>
+        </div>
     );
 
     return (
@@ -154,10 +188,10 @@ const AdminOrders: React.FC = () => {
                     </div>
                 </div>
 
-                <div className="space-y-8">
-                    {renderOrders(pendingOrders, 'Pending Orders', true, true)}
-                    {renderOrders(confirmedOrders, 'Confirmed Orders')}
-                    {renderOrders(cancelledOrders, 'Cancelled Orders')}
+                <div className="space-y-10">
+                    {renderOrders(pendingOrders, 'Pending Orders', pendingSort, setPendingSort, true, true)}
+                    {renderOrders(confirmedOrders, 'Confirmed Orders', confirmedSort, setConfirmedSort)}
+                    {renderOrders(cancelledOrders, 'Cancelled Orders', cancelledSort, setCancelledSort)}
                 </div>
             </div>
         </>

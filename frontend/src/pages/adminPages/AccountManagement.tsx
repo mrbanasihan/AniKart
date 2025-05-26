@@ -165,6 +165,10 @@ const AccountManagement = () => {
         }
     };
 
+    // Split users into active and suspended
+    const activeUsers = users.filter(user => !user.isSuspended);
+    const suspendedUsers = users.filter(user => user.isSuspended);
+
     if (loading) {
         return (
             <div className="pt-20 px-6 pb-12">
@@ -201,57 +205,94 @@ const AccountManagement = () => {
                                        + Add New Admin
                                     </button>
                                 </div>
-                                
-                                <div className="divide-y divide-gray-200">
-                                    {users.map(user => (
-                                        <div key={user._id} className="py-4 flex items-center justify-between hover:bg-gray-50 px-4 transition-colors">
-                                            <div className="flex items-center gap-4">
-                                                <div className="w-12 h-12 rounded-full border-2 border-orange-400 overflow-hidden flex items-center justify-center bg-gray-100">
-                                                    {user.profile ? (
-                                                        <img src={user.profile} alt="Profile" className="w-full h-full object-cover" />
-                                                    ) : (
-                                                        <span className="text-gray-500 text-xl">👤</span>
-                                                    )}
-                                                </div>
-                                                <div className="flex flex-col items-start">
-                                                    <h3 className="font-medium text-gray-900">
-                                                        {user.firstName} {user.middleName && `${user.middleName} `}{user.lastName}
-                                                    </h3>
-                                                    <p className="text-gray-600 text-sm">{user.email}</p>
-                                                </div>
-                                                <p className="text-orange-500 text-sm font-semibold">{user.userType}</p>
+                                {/* Active Users */}
+                                {activeUsers.map(user => (
+                                    <div key={user._id} className="py-4 flex items-center justify-between hover:bg-gray-50 px-4 transition-colors">
+                                        <div className="flex items-center gap-4">
+                                            <div className="w-12 h-12 rounded-full border-2 border-orange-400 overflow-hidden flex items-center justify-center bg-gray-100">
+                                                {user.profile ? (
+                                                    <img src={user.profile} alt="Profile" className="w-full h-full object-cover" />
+                                                ) : (
+                                                    <span className="text-gray-500 text-xl">👤</span>
+                                                )}
                                             </div>
-                                            
-                                            {user._id === currentUserId ? (
-                                                <span 
-                                                    className="text-gray-400 px-3 py-1 rounded text-sm cursor-not-allowed"
-                                                    title="You cannot delete your own account"
+                                            <div className="flex flex-col items-start">
+                                                <h3 className="font-medium text-gray-900">
+                                                    {user.firstName} {user.middleName && `${user.middleName} `}{user.lastName}
+                                                </h3>
+                                                <p className="text-gray-600 text-sm">{user.email}</p>
+                                            </div>
+                                            <p className="text-orange-500 text-sm font-semibold">{user.userType}</p>
+                                        </div>
+                                        {String(user._id) === String(currentUserId) ? (
+                                            <span 
+                                                className="text-gray-400 px-3 py-1 rounded text-sm cursor-not-allowed"
+                                                title="You cannot delete your own account"
+                                            >
+                                                Current User
+                                            </span>
+                                        ) : (
+                                            <div className="flex flex-row gap-2"> 
+                                                <button
+                                                    onClick={() => suspendUser(user._id)}
+                                                    className={`$${
+                                                        user.isSuspended 
+                                                        ? "bg-green-500 hover:bg-green-600 text-white" 
+                                                        : "bg-red-500 hover:bg-red-600 text-white"
+                                                    } px-3 py-1 rounded text-sm transition-colors flex items-center gap-1`}
                                                 >
-                                                    Current User
-                                                </span>
-                                            ) : (
+                                                    {user.isSuspended ? "▶ Unsuspend" : "⏸ Suspend"}
+                                                </button>
+                                                <button
+                                                    onClick={() => deleteUser(user._id)}
+                                                    className="bg-red-100 text-red-700 hover:bg-red-600 hover:text-white px-3 py-1 rounded text-sm transition-colors flex items-center gap-1 border border-red-300"
+                                                >
+                                                    🗑 Delete
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
+                                ))}
+                                {/* Suspended Users Section */}
+                                {suspendedUsers.length > 0 && (
+                                    <div className="mt-10">
+                                        <h3 className="text-lg font-bold text-red-600 mb-4">Suspended Customers ({suspendedUsers.length})</h3>
+                                        {suspendedUsers.map(user => (
+                                            <div key={user._id} className="py-4 flex items-center justify-between hover:bg-gray-50 px-4 transition-colors bg-red-50 rounded">
+                                                <div className="flex items-center gap-4">
+                                                    <div className="w-12 h-12 rounded-full border-2 border-red-400 overflow-hidden flex items-center justify-center bg-gray-100">
+                                                        {user.profile ? (
+                                                            <img src={user.profile} alt="Profile" className="w-full h-full object-cover" />
+                                                        ) : (
+                                                            <span className="text-gray-500 text-xl">👤</span>
+                                                        )}
+                                                    </div>
+                                                    <div className="flex flex-col items-start">
+                                                        <h3 className="font-medium text-gray-900">
+                                                            {user.firstName} {user.middleName && `${user.middleName} `}{user.lastName}
+                                                        </h3>
+                                                        <p className="text-gray-600 text-sm">{user.email}</p>
+                                                    </div>
+                                                    <p className="text-red-500 text-sm font-semibold">{user.userType}</p>
+                                                </div>
                                                 <div className="flex flex-row gap-2"> 
                                                     <button
                                                         onClick={() => suspendUser(user._id)}
-                                                        className={`${
-                                                            user.isSuspended 
-                                                            ? "bg-green-500 hover:bg-green-600 text-white" 
-                                                            : "bg-red-500 hover:bg-red-600 text-white"
-                                                        } px-3 py-1 rounded text-sm transition-colors flex items-center gap-1`}
+                                                        className="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm transition-colors flex items-center gap-1"
                                                     >
-                                                        {user.isSuspended ? "▶ Unsuspend" : "⏸ Suspend"}
+                                                        ▶ Unsuspend
                                                     </button>
                                                     <button
                                                         onClick={() => deleteUser(user._id)}
-                                                        className="text-red-500 hover:text-red-700 px-3 py-1 rounded text-sm transition-colors flex items-center gap-1"
+                                                        className="bg-red-100 text-red-700 hover:bg-red-600 hover:text-white px-3 py-1 rounded text-sm transition-colors flex items-center gap-1 border border-red-300"
                                                     >
                                                         🗑 Delete
                                                     </button>
                                                 </div>
-                                                )}
-                                        </div>
-                                    ))}
-                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
                             </div>
                         </div>
                     )}
