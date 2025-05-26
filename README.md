@@ -21,7 +21,6 @@ Jamolod, Phea Marie <br/>
 - **Protected Routes**
   - Role-based access control (admin/customer views)
 - **Log Out**
-  - Secure session termination
 
 ### 2. Administrator
 
