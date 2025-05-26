@@ -131,6 +131,26 @@ const Shop = () => {
     }
   };
 
+  const incrementQuantity = (id: string) => {
+    const updatedCart = cart.map(item => {
+      if (item._id === id && item.cartQuantity < item.quantity) {
+        return { ...item, cartQuantity: item.cartQuantity + 1 };
+      }
+      return item;
+    });
+    saveCart(updatedCart);
+  };
+
+  const decrementQuantity = (id: string) => {
+    const updatedCart = cart.map(item => {
+      if (item._id === id && item.cartQuantity > 1) {
+        return { ...item, cartQuantity: item.cartQuantity - 1 };
+      }
+      return item;
+    }).filter(item => item.cartQuantity > 0);
+    saveCart(updatedCart);
+  };
+
   const removeFromCart = (id: string) => {
     saveCart(cart.filter(item => item._id !== id));
   };
@@ -237,19 +257,41 @@ const Shop = () => {
             <>
               <ul className="flex-grow overflow-auto divide-y">
                 {cart.map(item => (
-                  <li key={item._id} className="py-2 flex justify-between items-start">
-                    <div>
-                      <p className="font-semibold">{item.name}</p>
-                      <p className="text-sm text-gray-600">
-                        Qty: {item.cartQuantity} / {item.quantity}
-                      </p>
-                      <p className="text-sm text-gray-600">
+                  <li key={item._id} className="py-2 flex items-center gap-3">
+                    {/* Item Image */}
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      className="w-14 h-14 object-cover rounded shadow border"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <p className="font-semibold truncate">{item.name}</p>
+                      <div className="text-sm text-gray-600 flex items-center gap-2 mt-1">
+                        <button
+                          onClick={() => decrementQuantity(item._id)}
+                          className="w-0.3 h-2 text-lg flex items-center justify-center bg-gray-200 rounded-full hover:bg-gray-300 font-bold border border-gray-300 transition"
+                          aria-label="Decrease quantity"
+                        >
+                          −
+                        </button>
+                        <span className="font-bold text-lg px-2">{item.cartQuantity}</span>
+                        <span className="text-xs text-gray-500 ml-1">/ {item.quantity}</span>
+                        <button
+                          onClick={() => incrementQuantity(item._id)}
+                          className="w-0.3 h-2 text-lg flex items-center justify-center bg-gray-200 rounded-full hover:bg-gray-300 font-bold border border-gray-300 transition"
+                          aria-label="Increase quantity"
+                        >
+                          +
+                        </button>
+                      </div>
+                      <p className="text-sm text-gray-600 mt-1">
                         Total: ₱{(item.price * item.cartQuantity).toFixed(2)}
                       </p>
                     </div>
                     <button
                       onClick={() => removeFromCart(item._id)}
-                      className="text-red-500 text-lg font-bold"
+                      className="text-red-500 text-xl font-bold ml-2 hover:text-red-700 transition"
+                      aria-label="Remove from cart"
                     >
                       &times;
                     </button>
