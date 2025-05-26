@@ -30,7 +30,14 @@ Jamolod, Phea Marie <br/>
 2. go to the directory of the project and open two terminals, one for the backend and one for frontend. Go to the directory of backend and frontend.
 3. type 'npm install' in both terminals
 4. go to the backend terminal, type 'node index.js'
-5. go to the frontend terminal, type 'npm run dev'
+5. go to the frontend terminal, type 'npm run dev' 
 6. open the link and use the website
 
 ## References
+- https://www.geeksforgeeks.org/mongoose-populate-method/
+- https://www.mongodb.com/docs/manual/reference/operator/query/gte/
+- https://youtu.be/K2AoMJWNFT8?feature=shared
+- https://youtu.be/mbsmsi7l3r4?si=TW34cHj5yx_kvltu
+- https://youtu.be/bwRj1O30JWg?si=xzqJD8RZYPFJQN1t
+- https://youtu.be/z5s28GAgB1M?si=2VFI2YyuJDA058nu
+- https://youtu.be/nDGA3km5He4?si=jofHsSexvojLnppv
