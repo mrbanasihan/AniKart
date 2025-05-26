@@ -12,7 +12,7 @@ interface Product {
 
 interface Order {
     _id: string;
-    products: Product[]; 
+    products: Product[];
     status: number;
     email: string;
     dateOrdered: string;
@@ -40,11 +40,24 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order }) => {
     const handleUpdateStatus = async (newStatus: number) => {
         try {
             const token = localStorage.getItem("token");
-            const res = await fetch(`http://localhost:5000/transactions/${order._id}/update`, {
-                method: "PUT",
-                headers: { 'Authorization': `Bearer ${token}`, "Content-Type": "application/json" },
-                body: JSON.stringify({ status: newStatus }),
-            });
+            let res;
+
+            if (newStatus === 2) {
+                // cancel order: delete
+                res = await fetch(`http://localhost:5000/cancel-order/${order._id}`, {
+                    method: "DELETE",
+                    headers: { 'Authorization': `Bearer ${token}`, "Content-Type": "application/json" }
+                });
+                if (!res.ok) throw new Error("Failed to cancel order");
+
+                alert("Order has been successfully cancelled.");
+            } else {
+                res = await fetch(`http://localhost:5000/transactions/${order._id}/update`, {
+                    method: "PUT",
+                    headers: { 'Authorization': `Bearer ${token}`, "Content-Type": "application/json" },
+                    body: JSON.stringify({ status: newStatus }),
+                });
+            }
 
             if (!res.ok) throw new Error("Failed to update order status");
 
@@ -63,11 +76,10 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order }) => {
             <div className="mb-4">
                 <h2 className="text-xl font-bold text-gray-800">Transaction ID: {order._id}</h2>
                 <p className="text-sm text-gray-500">Date: {(order.date || order.dateOrdered) ? new Date(order.date || order.dateOrdered).toLocaleDateString() : 'N/A'} | Time: {order.time || 'N/A'}</p>
-                <p className="text-sm text-gray-500">Status: 
-                    <span className={`font-semibold ml-2 ${
-                        order.status === 1 ? "text-green-600" : 
+                <p className="text-sm text-gray-500">Status:
+                    <span className={`font-semibold ml-2 ${order.status === 1 ? "text-green-600" :
                         order.status === 2 ? "text-red-600" : "text-yellow-600"
-                    }`}>
+                        }`}>
                         {order.status === 0 ? "Pending" : order.status === 1 ? "Complete" : "Canceled"}
                     </span>
                 </p>
@@ -107,7 +119,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order }) => {
                 <div className="mt-6 flex space-x-4">
                     {/* Admin can Confirm or Cancel */}
                     {userType === "admin" && (
-                        <button 
+                        <button
                             onClick={() => handleUpdateStatus(1)} // Confirm order
                             className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition w-full"
                         >
@@ -116,7 +128,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order }) => {
                     )}
 
                     {/* Both Admin & Customer can Cancel */}
-                    <button 
+                    <button
                         onClick={() => handleUpdateStatus(2)} // Cancel order
                         className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition w-full"
                     >
